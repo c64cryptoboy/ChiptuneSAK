@@ -1,5 +1,6 @@
+from pathlib import Path
+
 import chiptunesak
-from chiptunesak.constants import project_to_absolute_path
 
 """
 This example shows how to convert a 3-voice song to C128 Basic:
@@ -12,11 +13,10 @@ This example shows how to convert a 3-voice song to C128 Basic:
 
 """
 
-output_folder = str(project_to_absolute_path('examples\\data\\C128')) + '\\'
-input_folder = str(project_to_absolute_path('examples\\data\\common')) + '\\'
-input_mid_file = input_folder + 'BWV_799.mid'
-output_bas_file = output_folder + 'BWV_799.bas'
-output_prg_file = output_folder + 'BWV_799.prg'
+data = Path(__file__).resolve().parent / 'data'
+input_mid_file = data / 'common' / 'BWV_799.mid'
+output_bas_file = data / 'C128' / 'BWV_799.bas'
+output_prg_file = data / 'C128' / 'BWV_799.prg'
 
 # Read in the MIDI song and quantize
 chirp_song = chiptunesak.MIDI().to_chirp(input_mid_file, quantization='32', polyphony=False)

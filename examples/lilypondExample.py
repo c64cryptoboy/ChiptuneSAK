@@ -1,8 +1,7 @@
-import os
 import subprocess
+from pathlib import Path
 
 import chiptunesak
-from chiptunesak.constants import project_to_absolute_path
 
 """
 This example shows how to process a song into PDF file using Lilypond using the following steps:
@@ -14,10 +13,10 @@ This example shows how to process a song into PDF file using Lilypond using the 
 
 """
 
-output_folder = str(project_to_absolute_path('examples\\data\\lilypond')) + '\\'
-input_folder = str(project_to_absolute_path('examples\\data\\common')) + '\\'
-input_mid_file = input_folder + 'BWV_799.mid'
-output_ly_file = output_folder + 'BWV_799.ly'
+data = Path(__file__).resolve().parent / 'data'
+input_mid_file = data / 'common' / 'BWV_799.mid'
+output_folder = data / 'lilypond'
+output_ly_file = output_folder / 'BWV_799.ly'
 
 # Read in the MIDI song and quantize
 chirp_song = chiptunesak.MIDI().to_chirp(input_mid_file, quantization='32', polyphony=False)
@@ -33,9 +32,7 @@ mchirp_song = chirp_song.to_mchirp()
 chiptunesak.Lilypond().to_file(mchirp_song, output_ly_file, format='song')
 
 # Change directory to the data directory so we don't fill the source directory with intermediate files.
-os.chdir(output_folder)
-
 # Adjust the path the the file
-ly_file = os.path.basename(output_ly_file)
+ly_file = output_ly_file.name
 # Run lilypond
-subprocess.call('lilypond -o %s %s' % (output_folder, output_ly_file), shell=True)
+subprocess.run(['lilypond', ly_file], cwd=output_folder, check=True)

@@ -106,7 +106,7 @@ rchirp_song = chiptunesak.RChirpSong(chirp_song)
 # The best minimum pattern length depends on the particular song.  For this one we chose 16 rows.
 print('Compressing RChirp')
 compressor = chiptunesak.OnePassLeftToRight()
-rchirp_song = compressor.compress(rchirp_song, min_length=16)
+rchirp_song = compressor.compress(rchirp_song, min_pattern_length=16)
 
 # Now export the compressed song to goattracker format.
 print(f'Writing GoatTracker file {output_gt_file}')
