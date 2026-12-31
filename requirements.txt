@@ -7,4 +7,5 @@ parameterized
 # Purely for developing
 flake8
 sphinx
+sphinx-rtd-theme>=3,<4
 twine

@@ -1,8 +1,9 @@
+import shutil
 import subprocess
+from pathlib import Path
 
 import chiptunesak
 import chiptunesak.base
-from chiptunesak.constants import project_to_absolute_path
 
 """
 This example processes a MIDI file captured from Betrayal at Krondor to both sheet music and
@@ -27,12 +28,17 @@ It shows the steps needed for this conversion:
 
 """
 
-output_folder = str(project_to_absolute_path('examples\\data\\mercantile')) + '\\'
-input_folder = output_folder
-input_file = str(project_to_absolute_path(input_folder + 'betrayalKrondorMercantile.mid'))
-output_midi_file = str(project_to_absolute_path(output_folder + 'mercantile.mid'))
-output_ly_file = str(project_to_absolute_path(output_folder + 'mercantile.ly'))
-output_gt_file = str(project_to_absolute_path(output_folder + 'mercantile.sng'))
+
+def render_pdf_if_available(source):
+    if shutil.which('lilypond'):
+        subprocess.run(['lilypond', source.name], cwd=source.parent, check=True)
+
+
+output_folder = Path(__file__).resolve().parent / 'data' / 'mercantile'
+input_file = output_folder / 'betrayalKrondorMercantile.mid'
+output_midi_file = output_folder / 'mercantile.mid'
+output_ly_file = output_folder / 'mercantile.ly'
+output_gt_file = output_folder / 'mercantile.sng'
 
 # Read in the original MIDI to Chirp
 chirp_song = chiptunesak.MIDI().to_chirp(input_file)
@@ -117,7 +123,7 @@ ly.to_file(mchirp_song, output_ly_file)
 
 # If you have Lilypond installed, generate the pdf
 # If you do not have Lilypond installed, comment the following line out
-subprocess.call('lilypond -o %s %s' % (output_folder, output_ly_file), shell=True)
+render_pdf_if_available(output_ly_file)
 
 # Now convert the song to RChirp
 rchirp_song = chirp_song.to_rchirp(arch='PAL-C64')
@@ -137,7 +143,7 @@ instruments = ['Flute', 'MuteGuitar', 'SimpleTriangle', 'SoftBass']
 # The best minimum pattern length depends on the particular song.
 print('Compressing RChirp')
 compressor = chiptunesak.OnePassLeftToRight()
-rchirp_song = compressor.compress(rchirp_song, min_length=16)
+rchirp_song = compressor.compress(rchirp_song, min_pattern_length=16)
 
 # Now export the compressed song to goattracker format.
 print(f'Writing {output_gt_file}')
