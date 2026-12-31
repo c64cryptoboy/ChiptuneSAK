@@ -92,6 +92,8 @@ def apply_xform(row, xform):
 
 
 class OnePass(ChiptuneSAKCompress):
+    _option_names = ('min_pattern_length', 'min_transpose', 'max_transpose')
+
     @classmethod
     def cts_type(cls):
         return 'OnePass'

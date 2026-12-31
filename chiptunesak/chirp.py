@@ -426,6 +426,8 @@ class ChirpSong(ChiptuneSAKBase):
     approximates traditional music notation (as pitch-duration).  It also stores other
     information, such as time signatures and tempi, in a similar way.
     """
+    _option_names = ('arch', 'trim_partial')
+
     @classmethod
     def cts_type(cls):
         return 'Chirp'

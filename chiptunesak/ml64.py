@@ -100,6 +100,8 @@ def events_to_ml64(events, song, last_continue=False):
 
 
 class ML64(ChiptuneSAKIO):
+    _option_names = ('format',)
+
     @classmethod
     def cts_type(cls):
         return "ML64"
@@ -154,8 +156,9 @@ class ML64(ChiptuneSAKIO):
         :keyword options:  see `to_bin()`
 
         """
+        data = self.to_bin(song, **kwargs)
         with open(filename, 'w') as f:
-            f.write(self.to_bin(song, **kwargs))
+            f.write(data)
 
     def export_chirp_to_ml64(self, chirp_song):
         """

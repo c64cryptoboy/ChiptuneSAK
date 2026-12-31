@@ -37,6 +37,10 @@ class Triplet:
 
 
 class ChiptuneSAKBase:
+    # Built-in classes declare their options.  Extensions can supply their own
+    # names or leave them unspecified for an open-ended interface.
+    _option_names = None
+
     @classmethod
     def cts_type(cls):
         return 'ChiptuneSAKBase'
@@ -68,15 +72,23 @@ class ChiptuneSAKBase:
         """
         return self._options
 
+    def _checked_options(self, kwargs):
+        options = {name.lower(): value for name, value in kwargs.items()}
+        if self._option_names is not None:
+            for name in options:
+                if name not in self._option_names:
+                    raise ChiptuneSAKValueError(f'{type(self).__name__}: unknown option "{name}"')
+        return options
+
     def set_options(self, **kwargs):
         """
         Set options.  All option keywords are converted to lowercase.
+        Built-in classes reject unknown option names before updating any settings.
 
         :param kwargs: options
         :type kwargs: keyword options
         """
-        for op, val in kwargs.items():
-            self._options[op.lower()] = val
+        self._options.update(self._checked_options(kwargs))
 
 
 class ChiptuneSAKIR(ChiptuneSAKBase):

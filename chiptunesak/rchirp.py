@@ -385,6 +385,8 @@ class RChirpSong(ChiptuneSAKBase):
     """
     The representation of an RChirp song.  Contains voices, voice groups, and metadata.
     """
+    _option_names = ('milliframes_per_quarter',)
+
     @classmethod
     def cts_type(cls):
         return 'RChirp'

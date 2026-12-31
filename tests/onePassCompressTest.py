@@ -26,7 +26,8 @@ class TestCompression(unittest.TestCase):
         rchirp_song = rchirp.RChirpSong(self.compress_test_song)
 
         compressor = one_pass_compress.OnePassLeftToRight()
-        rchirp_song = compressor.compress(rchirp_song, min_length=32)
+        rchirp_song = compressor.compress(rchirp_song, min_pattern_length=32)
+        self.assertEqual(compressor.get_option('min_pattern_length'), 32)
 
         # TODO: add test for pattern lengths to see that it obeyed limit
         self.assertTrue(one_pass_compress.validate_gt_limits(rchirp_song))
@@ -34,7 +35,8 @@ class TestCompression(unittest.TestCase):
 
         compressor = one_pass_compress.OnePassGlobal()
         compressor.disable_transposition()
-        rchirp_song = compressor.compress(rchirp_song, min_length=8)
+        rchirp_song = compressor.compress(rchirp_song, min_pattern_length=8)
+        self.assertEqual(compressor.get_option('min_pattern_length'), 8)
 
         exporter = goat_tracker.GoatTracker()
         exporter.to_file(rchirp_song, GT_TEST_OUT_SNG)
