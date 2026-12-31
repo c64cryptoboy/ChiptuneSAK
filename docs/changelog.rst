@@ -8,6 +8,7 @@ Release History
 0.6.1 (unreleased)
 ++++++++++++++++++
 
+* Reject unknown option names on built-in classes.  The old MIDI keyword ``quantize`` now applies the requested grid and emits a deprecation warning.  Use ``quantization`` instead.
 * Install the GoatTracker instruments with the library and honor custom instrument directories.
 * Keep tempo and signature edits on MIDI export, and handle SysEx in Type 1 note tracks.
 * Apply key and time signatures at their change ticks.  Report the mean error per note in fitPPQ.

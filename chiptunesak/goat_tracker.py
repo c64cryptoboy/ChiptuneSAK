@@ -53,6 +53,8 @@ class GoatTracker(base.ChiptuneSAKIO):
 
     Supports conversions between RChirp and GoatTracker .sng format
     """
+    _option_names = ('arch', 'subtune', 'max_pattern_len', 'instruments', 'end_with_repeat')
+
     @classmethod
     def cts_type(cls):
         return 'GoatTracker'
@@ -71,22 +73,19 @@ class GoatTracker(base.ChiptuneSAKIO):
         :param kwargs: keyword arguments for options
         :type kwargs: keyword arguments
         """
-        for op, val in kwargs.items():
-            op = op.lower()  # All option names must be lowercase
+        options = self._checked_options(kwargs)
+        for op, val in options.items():
             # Check for legal maximum pattern length
             if op == 'max_pattern_len':
                 if not (1 <= val <= GT_MAX_ROWS_PER_PATTERN):
                     raise Exception("Error: max rows for a pattern out of range")
             elif op == 'instruments':
                 # Check to be sure instrument names don't include extensions
-                for i, ins_name in enumerate(val):
-                    if ins_name[-4:] == '.ins':
-                        val[i] = ins_name[:-4]
+                options[op] = [name[:-4] if name.endswith('.ins') else name for name in val]
             elif op == 'arch':
                 if val not in constants.ARCH:
                     raise ChiptuneSAKValueError(f'Error: Unknown architecture {val}')
-            # Now set the option
-            self._options[op] = val
+        self._options.update(options)
 
     def to_bin(self, rchirp_song, **kwargs):
         """
@@ -131,8 +130,9 @@ class GoatTracker(base.ChiptuneSAKIO):
         :keyword options:  see `to_bin()`
 
         """
+        data = self.to_bin(rchirp_song, **kwargs)
         with open(filename, 'wb') as f:
-            f.write(self.to_bin(rchirp_song, **kwargs))
+            f.write(data)
 
     def to_rchirp(self, filename, **kwargs):
         """

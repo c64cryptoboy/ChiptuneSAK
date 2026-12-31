@@ -45,6 +45,8 @@ class C128Basic(base.ChiptuneSAKIO):
     Supports to_bin() and to_file() conversions from mchirp to C128 BASIC
     options: format, arch, instruments
     """
+    _option_names = ('arch', 'format', 'instruments', 'tempo_override', 'rem_override')
+
     @classmethod
     def cts_type(cls):
         return 'C128Basic'
@@ -62,11 +64,8 @@ class C128Basic(base.ChiptuneSAKIO):
         :param kwargs: keyword arguments for options
         :type kwargs: keyword arguments
         """
-        for op, value in kwargs.items():
-            op = op.lower()  # All option names must be lowercase
-            if op not in ['arch', 'format', 'instruments', 'tempo_override', 'rem_override']:
-                raise ChiptuneSAKValueError(f'Error: unknown option "{op}"')
-
+        options = self._checked_options(kwargs)
+        for op, value in options.items():
             if op == 'arch':
                 if value not in constants.ARCH.keys():
                     raise ChiptuneSAKValueError(f"Error: Invalid architecture setting {value}")
@@ -74,7 +73,7 @@ class C128Basic(base.ChiptuneSAKIO):
                 if value == 'ascii':
                     value = 'bas'
                 if value not in ['prg', 'bas']:
-                    ChiptuneSAKValueError(f"Error: Invalid format setting {value}")
+                    raise ChiptuneSAKValueError(f"Error: Invalid format setting {value}")
             elif op == 'instruments':
                 if len(value) != 3:
                     raise ChiptuneSAKValueError("Error: 3 instruments required for C128")
@@ -89,7 +88,8 @@ class C128Basic(base.ChiptuneSAKIO):
             elif op == 'rem_override':
                 value = value[:72].lower()
 
-            self._options[op] = value
+            options[op] = value
+        self._options.update(options)
 
     def to_bin(self, mchirp_song, **kwargs):
         """

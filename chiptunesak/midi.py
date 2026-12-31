@@ -1,4 +1,6 @@
+import os
 import sys
+import warnings
 import mido
 from chiptunesak.base import *
 from chiptunesak.chirp import Note, ChirpTrack, ChirpSong
@@ -32,6 +34,8 @@ class MIDI(ChiptuneSAKIO):
 
     .. _mido: https://mido.readthedocs.io/en/latest/
     """
+    _option_names = ('keyswitch', 'polyphony', 'quantization', 'quantize')
+
     @classmethod
     def cts_type(cls):
         return "MIDI"
@@ -39,6 +43,19 @@ class MIDI(ChiptuneSAKIO):
     def __init__(self):
         ChiptuneSAKIO.__init__(self)
         self.midi_song = mido.MidiFile()
+
+    def set_options(self, **kwargs):
+        options = self._checked_options(kwargs)
+        if 'quantize' in options:
+            legacy = options.pop('quantize')
+            if 'quantization' in options and options['quantization'] != legacy:
+                raise ChiptuneSAKValueError('Conflicting MIDI options: quantize and quantization')
+            # On Python 3.12+, point past to_chirp() to the caller's own code.
+            location = {'skip_file_prefixes': (os.path.dirname(__file__),)} if sys.version_info >= (3, 12) else {}
+            warnings.warn("The MIDI option 'quantize' is deprecated.  Use 'quantization' instead.",
+                          DeprecationWarning, stacklevel=2, **location)
+            options['quantization'] = legacy
+        self._options.update(options)
 
     def to_chirp(self, filename, **kwargs):
         """
@@ -55,6 +72,10 @@ class MIDI(ChiptuneSAKIO):
 
                 - 'auto': automatically determines required quantization
                 - '8', '16', '32', etc. : quantize to the named duration
+
+        The former spelling ``quantize`` is a temporary alias for ``quantization``.
+        It emits a ``DeprecationWarning``.  If both names are supplied in one
+        call, their values must agree.
         """
         self.set_options(**kwargs)
         return self.import_midi_to_chirp(filename)

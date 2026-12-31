@@ -286,6 +286,8 @@ class MChirpTrack:
 
 
 class MChirpSong(ChiptuneSAKBase):
+    _option_names = ()
+
     @classmethod
     def cts_type(cls):
         return 'MChirp'

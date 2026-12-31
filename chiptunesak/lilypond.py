@@ -76,6 +76,8 @@ def avg_pitch(track):
 
 
 class Lilypond(ChiptuneSAKIO):
+    _option_names = ('format', 'autosort', 'measures')
+
     @classmethod
     def cts_type(cls):
         return 'Lilypond'
@@ -128,9 +130,9 @@ class Lilypond(ChiptuneSAKIO):
 
         :keyword options: see to_bin()
         """
-        self.set_options(**kwargs)
+        data = self.to_bin(mchirp_song, **kwargs)
         with open(filename, 'w') as f:
-            f.write(self.to_bin(mchirp_song, **kwargs))
+            f.write(data)
 
     def clef(self, t_range):
         avg = sum(t_range) / len(t_range)

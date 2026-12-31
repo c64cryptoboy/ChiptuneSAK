@@ -81,6 +81,7 @@ class SID(ChiptuneSAKIO):
             verbose=True,                    # False = suppress stdout details
         )
 
+        self._option_names = self.options_with_defaults
         self.set_options(**self.options_with_defaults)
 
         self.sid_dump = None
@@ -111,14 +112,7 @@ class SID(ChiptuneSAKIO):
 
         See to_rchirp() for possible options
         """
-        for op, val in kwargs.items():
-            op = op.lower()  # All option names must be lowercase
-            if op not in self.options_with_defaults:
-                raise ChiptuneSAKValueError('Error: Unexpected option "%s"' % (op))
-
-            # FUTURE: May put parameter validations here
-
-            self._options[op] = val  # Accessed via ChiptuneSAKIO.get_option()
+        super().set_options(**kwargs)
 
     def capture(self):
         """
