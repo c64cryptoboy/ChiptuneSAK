@@ -11,4 +11,4 @@ C64 Prog. Ref. Man.	A4 triangle		peak 443Hz (A4)
 
 Middle C is note #60, usually (but not always) called C4
 
-C4 is 261.63Hz, and A4 is 440.00Hz ( https://pages.mtu.edu/~suits/notefreqs.html )
+C4 is 261.63Hz, and A4 is 440.00Hz ( https://web.archive.org/web/20200828195418/https://pages.mtu.edu/~suits/notefreqs.html )

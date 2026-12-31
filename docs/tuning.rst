@@ -9,7 +9,7 @@ By default, ChiptuneSAK uses the **A4 = 440 Hz** tuning convention.
 
 Historically, tuning standards have been based on the frequency of the note A4, which by convention is the A above middle C. Prior to the 20th century, 432 Hz (France) and 435 Hz (Italy) were competing tuning standards. By 1953, nearly everyone had agreed on 440 Hz, which is an `ISO standard <https://www.iso.org/standard/3601.html>`_ for all instruments based on chromatic scale. The Commodore SID chip covers a wide range of frequencies, from well below the range of human hearing, to B7 (NTSC) or Bb7 (PAL). By comparison, a piano keyboard only covers a little over 7 octaves, from A0 to C8.
 
-MIDI note numbers are based on an even-tempered chromatic scale with middle C (C4) as note 60. The tuning standard, A4, is therefore note 60.
+MIDI note numbers are based on an even-tempered chromatic scale with middle C (C4) as note 60. The tuning standard, A4, is therefore note 69.
 
 Using this convention, the frequency of MIDI note number *n* is given by :math:`440*2^{(n - 69)/12}`
 
@@ -20,7 +20,7 @@ Pitches and Cents
 
 The Western music scale is made up of 12 evenly-spaced pitches. Humans hear pitch as the *logarithm* of the frequency, and an octave (made up of 12 equally-spaced steps, called *semitones*) is a factor of exactly 2 in frequency. Thus, a semitone is a frequency ratio of :math:`2^{1/12}`, or a factor of about 1.06.  Following this logarithmic pattern, musicians divide semitones into 100 equally-spaced ratios of :math:`2^{1/1200}`, called *cents*.  100 cents make up a semitone, so any frequency can be described by a note and an offset in cents, usually set up to range from -50 to +50.
 
-**Note:** all musical notes and tunings are described by **ratios**, not by **differences**. A common mistake is to treat the difference between two notes as the *difference* in their frequencies. So, for example, you might think that the midpoint between an A4 (440 Hz) and B4 (493.88 Hz) is  :math:`(440 + 493.88) / 2 = 466.94` Hz. That, however, is incorrect.  The true midpoint is :math:`440 * 2^{(log_2(466.94) - log_2(440)) / 2} = 466.16` Hz.
+**Note:** all musical notes and tunings are described by **ratios**, not by **differences**. A common mistake is to treat the difference between two notes as the *difference* in their frequencies. So, for example, you might think that the midpoint between an A4 (440 Hz) and B4 (493.88 Hz) is  :math:`(440 + 493.88) / 2 = 466.94` Hz. That, however, is incorrect.  The true midpoint is :math:`440 * 2^{(log_2(493.88) - log_2(440)) / 2} = 466.16` Hz.
 
 Luckily, ChiptuneSAK has functions to take care of all the math for you.  So think of pitches as notes plus or minus cents.  This notation is very convenient.  For example, if a song is written with a tuning different from the standard 440 Hz, but is otherwise in tune, *all* notes will differ from their standard counterparts *by the same number of cents.*
 

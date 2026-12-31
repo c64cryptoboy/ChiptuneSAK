@@ -104,7 +104,7 @@ def main():
         best_offset, min_e = get_best_offset(best_f)
 
     # Average error in new ticks
-    tick_error = min_e / len(notes) * best_f
+    tick_error = min_e / len(notes)
     print("scale_factor = %.7lf, offset = %d, total error = %.1lf ticks (%.2lf ticks/note for ppq = %d)"
           % (best_f, best_offset, min_e, tick_error, desired_ppq))
 

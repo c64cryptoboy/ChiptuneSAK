@@ -28,7 +28,7 @@ The code is currently in an alpha state.  Fundamental data representations have 
 
 ### Music importers
 
-* Standard [MIDI](https://www.midi.org/specifications) file (type 0 or 1):  Contains note on/off events in delta time format
+* Standard [MIDI](https://midi.org/standard-midi-files) file (type 0 or 1):  Contains note on/off events in delta time format
 * Commodore 64 [SID files](https://www.hvsc.c64.org/download/C64Music/DOCUMENTS/SID_file_format.txt): C64 code that plays music (minus the playloop), wrapped with metadata and well-defined entry points.  ChiptuneSAK supports PSID and some RSID.  The importer is proposed as open-source alternative to SID2MIDI.
 * [GoatTracker 2](https://sourceforge.net/p/goattracker2/code/HEAD/tree/): A Commodore 64 pattern-based music editor for Windows/linux/MacOS
 * [GoatTracker 2 Stereo](https://sourceforge.net/projects/goattracker2/files/GoatTracker%202%20Stereo/) (2SID)
@@ -40,7 +40,7 @@ The code is currently in an alpha state.  Fundamental data representations have 
 #### Importers: proposed
 
 * Subset of [MusicXML](https://www.musicxml.com/for-developers/): A digital sheet music interchange format
-* [MOD](http://web.archive.org/web/20120806024858/http://16-bits.org/mod/) (Amiga Module) files
+* [MOD](https://wiki.multimedia.cx/index.php/Protracker_Module) (Amiga Module) files
 * [NSF](https://wiki.nesdev.com/w/index.php/NSF) (Nintendo Sound Format).  We already have a pure-python 6502 emulator working for the C64 SID importer that can be reused.
 * [SAP](http://asap.sourceforge.net/sap-format.html) (Slight Atari Player).  Atari 8-bit music file, again 6502-based.
 * Many opportunities with VGM (Video Game Music)  -- a sample-accurate sound logging format for [many machines](https://vgmrips.net/packs/systems) and many [sound chips](https://vgmrips.net/packs/chips)
@@ -83,14 +83,20 @@ The code is currently in an alpha state.  Fundamental data representations have 
 * [ABC](http://abcnotation.com/wiki/abc:standard:v2.1) Notation: Human-readable music format.  Used to allow user-submitted music in online games including Starbound, Lord of the Rings Online, and Shroud of the Avatar
 * jellybiscuits [Music Box Composer](http://www.jellybiscuits.com/?page_id=951) file format
 * A [Rob Hubbard engine](https://www.1xn.org/text/C64/rob_hubbards_music.txt)
-* Other tracker file formats, such as JCH's [SID Factory II](http://olivi.chordian.net/category/sid-factory-ii/)
+* Other tracker file formats, such as JCH's [SID Factory II](https://blog.chordian.net/category/sid-factory-ii/)
 
 ## Requirements/Building
 
+### Install from a checkout
+
+From the project root in a virtual environment, run `python -m pip install .` to use the library.  This includes the GoatTracker instruments.  The examples and command-line tools run from the checkout, not from the installed package.
+
+For development, use Python 3.12 and run `python -m pip install -r requirements.txt` instead.  This installs ChiptuneSAK in editable mode, so changes take effect without reinstalling.  To build just the manual, run `python -m pip install ".[docs]"` and follow **Generating Documentation** below.
+
 * [Python 3.8+](https://www.python.org/downloads/)
-* [Lilypond](https://lilypond.org/download.html)
+* [Lilypond](https://lilypond.org/download.html) is needed to render sheet music, not to import MIDI.
     * Must be in your path (e.g., "C:\Program Files (x86)\LilyPond\usr\bin")
-* [MidiEditor](https://www.midieditor.org/) - *optional, useful for visualizing what is happening to the midi files*
+* [MidiEditor](https://github.com/markusschwenk/midieditor) - *optional, useful for visualizing what is happening to the midi files*
 
 ### Bootstrap: Ubuntu 20.04
 
@@ -108,11 +114,8 @@ source venv/bin/activate
 python3 -m venv venv
 source venv/bin/activate
 
-# Install Python development dependencies
+# Install ChiptuneSAK in editable mode and its development dependencies
 pip3 install -r requirements.txt
-
-# Install ChiptuneSAK in editable mode
-pip3 install --editable .
 
 # Run the unittests to make sure things are working as expected
 python3 -m unittest discover -p "*Test.py"
@@ -141,11 +144,8 @@ python --version  # Python 3.8.3
 python -m venv venv
 .\venv\Scripts\Activate
 
-# Install requirements in to virtualenv
+# Install ChiptuneSAK in editable mode and its development dependencies
 pip install -r .\requirements.txt
-
-# Install ChiptuneSAK in editable mode
-pip install --editable .
 
 # Run the unittests to make sure things are working as expected
 tests\testall.bat
@@ -159,7 +159,7 @@ from docs folder:
 
 ## Running Tests
 
-from the root folder, download the test data:
+The standard tests use the bundled data.  The C64 boot test skips if its ROMs are unavailable.  To download optional resources from the root folder:
 
 `python3 res/downloadTestResources.py`
 

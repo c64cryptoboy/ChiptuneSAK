@@ -12,7 +12,7 @@ MS-DOS Game MIDI Example
 
 In this example a midi file captured from an MS-DOS game is processed and turned into sheet music as well as exported to GoatTracker.
 
-Usually, `midi captured from DOS games <http://www.mirsoft.info/gamemids-ripping-guide.php/>`_ results in messy midi files that don't include keys, time signatures, or even reliable ticks per quarter notes.
+Usually, `midi captured from DOS games <https://www.mirsoft.info/gamemids-ripping-guide.php>`_ results in messy midi files that don't include keys, time signatures, or even reliable ticks per quarter notes.
 
 So first use the FitPPQ.py script to estimate the true note lengths and adjust them to a ppq of 960.  From the tools directory, run:
 
@@ -61,9 +61,9 @@ Lilypond Song to PDF
 
 In this example a MIDI song is read in and output to a multi-page PDF document.
 
-As mentioned above, `midi ripped from MS-DOS games <http://www.mirsoft.info/gamemids-ripping-guide.php/>`_ results in messy midi files.  This example
+As mentioned above, `midi ripped from MS-DOS games <https://www.mirsoft.info/gamemids-ripping-guide.php>`_ results in messy midi files.  This example
 workflow shows how to turn such music into Lilypond-generated sheet music, and will use
-`a piece of music <http://www.midi-karaoke.info/21868cd1.html>`_
+`a piece of music <https://web.archive.org/web/20180717152814/http://www.midi-karaoke.info/21868cd1.html>`_
 from an MS-DOS RPG Betrayal At Krondor (Sierra On-Line, 1993).
 
 .. literalinclude:: ../examples/lilypondExample.py

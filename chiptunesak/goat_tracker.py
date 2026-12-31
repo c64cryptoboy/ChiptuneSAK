@@ -3,13 +3,16 @@
 # Notes:
 # - This code ignores multispeed considerations (for now)
 
-from os import path, listdir
-from os.path import isfile, join
+from os import path
+from pathlib import Path
 import copy
 from dataclasses import dataclass
+try:
+    from importlib.resources import files
+except ImportError:
+    from importlib_resources import files
 from chiptunesak import constants  # import ARCH, C0_MIDI_NUM, project_to_absolute_path
 from chiptunesak import base
-from chiptunesak.byte_util import read_binary_file
 from chiptunesak import rchirp
 from chiptunesak.errors import *
 
@@ -441,6 +444,14 @@ def get_chars(in_bytes, trim_nulls=True):
     return result
 
 
+def _instrument_directory(instrument_path=DEFAULT_INSTR_PATH):
+    if instrument_path == DEFAULT_INSTR_PATH:
+        resource_dir = files('chiptunesak').joinpath('gtInstruments')
+        if resource_dir.is_dir():
+            return resource_dir
+    return Path(constants.project_to_absolute_path(instrument_path))
+
+
 def get_ins_filenames():
     """
     Get the .ins GoatTracker instrument filenames
@@ -448,8 +459,8 @@ def get_ins_filenames():
     :return: list of filenames
     :rtype: list
     """
-    dir = constants.project_to_absolute_path(DEFAULT_INSTR_PATH)
-    ins_files = [f for f in listdir(dir) if isfile(join(dir, f)) and f[-4:] == '.ins']
+    directory = _instrument_directory()
+    ins_files = [f.name for f in directory.iterdir() if f.is_file() and f.name[-4:] == '.ins']
     return ins_files
 
 
@@ -484,7 +495,8 @@ def instrument_appender(
     Load the named instrument's ins file and generate updated wavetables
     """
 
-    ins_bytes = read_binary_file(constants.project_to_absolute_path(path + gt_inst_name + '.ins'))
+    ins_file = _instrument_directory(path).joinpath(gt_inst_name + '.ins')
+    ins_bytes = ins_file.read_bytes()
 
     if ins_bytes[0:4] != b'GTI5':
         raise ChiptuneSAKValueError("Error: Invalid instrument file structure")
@@ -549,7 +561,7 @@ def add_gt_instrument_to_rchirp(rchirp_song, gt_inst_name, path=DEFAULT_INSTR_PA
     :type rchirp_song: RChirpSong
     :param gt_inst_name: Filename of GoatTracker instrument (without path or .ins extension)
     :type gt_inst_name: str
-    :param path: path from project root, defaults to 'res/gtInstruments/'
+    :param path: absolute path or path from project root, defaults to bundled instruments
     :type path: str, optional
     """
     create_gt_metadata_if_missing(rchirp_song)
@@ -563,7 +575,8 @@ def add_gt_instrument_to_rchirp(rchirp_song, gt_inst_name, path=DEFAULT_INSTR_PA
         GtTable.from_bytes(extensions["gt.wave_table"]),
         GtTable.from_bytes(extensions["gt.pulse_table"]),
         GtTable.from_bytes(extensions["gt.filter_table"]),
-        GtTable.from_bytes(extensions["gt.speed_table"]))
+        GtTable.from_bytes(extensions["gt.speed_table"]),
+        path=path)
 
     # append instrument
     extensions["gt.instruments"] += instr.to_bytes()
@@ -1142,7 +1155,7 @@ class GTSong:
 
         :param gt_inst_name: Filename of GoatTracker instrument (without path or .ins extension)
         :type gt_inst_name: str
-        :param path: path from project root, defaults to 'res/gtInstruments/'
+        :param path: absolute path or path from project root, defaults to bundled instruments
         :type path: str, optional
 
         """
@@ -1154,7 +1167,8 @@ class GTSong:
                                 self.wave_table,
                                 self.pulse_table,
                                 self.filter_table,
-                                self.speed_table)
+                                self.speed_table,
+                                path=path)
 
         self.instruments.append(instr)
 

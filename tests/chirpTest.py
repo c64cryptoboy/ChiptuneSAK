@@ -4,6 +4,9 @@ import unittest
 from chiptunesak.midi import MIDI
 from chiptunesak import chirp
 from chiptunesak.constants import project_to_absolute_path
+from chiptunesak.base import TimeSignatureEvent, KeySignatureEvent
+from chiptunesak.errors import ChiptuneSAKValueError
+from chiptunesak.key import ChirpKey
 
 SONG_TEST_SONG = project_to_absolute_path('tests/data/twinkle.mid')
 TRACK_TEST_SONG = project_to_absolute_path('tests/data/BWV_799.mid')
@@ -86,6 +89,57 @@ class SongTestCase(unittest.TestCase):
         test_key_offset = test_song_transposed.metadata.key_signature.key.key_signature.offset
 
         self.assertTrue((test_key_offset - orig_key_offset) % 12 == test_transpose % 12)
+
+
+class ActiveSignatureTestCase(unittest.TestCase):
+    def setUp(self):
+        self.song = chirp.ChirpSong()
+        self.song.time_signature_changes = [
+            TimeSignatureEvent(0, 4, 4),
+            TimeSignatureEvent(960, 3, 4),
+            TimeSignatureEvent(1920, 6, 8),
+        ]
+        self.song.key_signature_changes = [
+            KeySignatureEvent(0, ChirpKey('C')),
+            KeySignatureEvent(960, ChirpKey('G')),
+            KeySignatureEvent(1920, ChirpKey('F')),
+        ]
+
+    def test_get_active_time_signature_boundaries(self):
+        for tick, index in [(0, 0), (1, 0), (959, 0), (960, 1), (961, 1),
+                            (1919, 1), (1920, 2), (1921, 2), (10000, 2)]:
+            with self.subTest(tick=tick):
+                self.assertIs(self.song.get_active_time_signature(tick),
+                              self.song.time_signature_changes[index])
+
+    def test_get_active_key_signature_boundaries(self):
+        for tick, index in [(0, 0), (1, 0), (959, 0), (960, 1), (961, 1),
+                            (1919, 1), (1920, 2), (1921, 2), (10000, 2)]:
+            with self.subTest(tick=tick):
+                self.assertIs(self.song.get_active_key_signature(tick),
+                              self.song.key_signature_changes[index])
+
+    def test_get_active_signatures_without_starting_event(self):
+        for attribute, lookup in [
+                ('time_signature_changes', self.song.get_active_time_signature),
+                ('key_signature_changes', self.song.get_active_key_signature)]:
+            first_event = getattr(self.song, attribute)[0]
+            for events in [[], [first_event._replace(start_time=960)]]:
+                setattr(self.song, attribute, events)
+                for tick in [0, 960, 1920]:
+                    with self.subTest(attribute=attribute, events=events, tick=tick):
+                        with self.assertRaisesRegex(ChiptuneSAKValueError, '^No starting time signature$'):
+                            lookup(tick)
+
+    def test_get_active_signatures_with_single_event(self):
+        for attribute, lookup in [
+                ('time_signature_changes', self.song.get_active_time_signature),
+                ('key_signature_changes', self.song.get_active_key_signature)]:
+            first_event = getattr(self.song, attribute)[0]
+            setattr(self.song, attribute, [first_event])
+            for tick in [0, 1, 960, 1920]:
+                with self.subTest(attribute=attribute, tick=tick):
+                    self.assertIs(lookup(tick), first_event)
 
 
 class TrackTestCase(unittest.TestCase):

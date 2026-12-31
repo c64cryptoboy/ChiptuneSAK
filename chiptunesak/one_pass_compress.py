@@ -99,7 +99,7 @@ class OnePass(ChiptuneSAKCompress):
     def __init__(self):
         ChiptuneSAKCompress.__init__(self)
         self.used = []
-        self.set_options(min_transposition=-15, max_transposition=14, min_pattern_length=16)
+        self.set_options(min_transpose=0, max_transpose=0, min_pattern_length=16)
 
     @staticmethod
     def objective_function(repeats, possible):
@@ -108,7 +108,7 @@ class OnePass(ChiptuneSAKCompress):
         return nloops * r0.length + 5 * r0.length
 
     def disable_transposition(self):
-        self.set_options(min_transposition=0, max_transposition=0)
+        self.set_options(min_transpose=0, max_transpose=0)
 
     def find_best_repeats(self, repeats):
         """

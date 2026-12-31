@@ -29,7 +29,7 @@ The MIDI transport protocol does not declare an explicit tempo. However, playing
 
 The playback speed, in QPM, determines the rate at which the MIDI ticks will be played back. Because of this separation between ticks and tempo, the same music can be played back at different speeds without any modification of the underlying MIDI messages.  The MIDI tempo setting can be changed at any point in the song.
 
-Because every note must start and end on a MIDI tick, the PPQ is usually set to divide every note in the song evenly. Since music will frequently have notes that have both powers of 2 and factors of 3 in their durations, commonly-used PPQ values have several factors of each: 120 (= 2 * 3 * 4 * 5), 480 (= 2 * 2 * 3 * 4 * 5), and 960 (= 2 * 2 * 2 * 3 * 4 * 5) are the most-commonly seen. Occasionally, for music with no triples, powers of 2 are used; PPQ value of 512 and 1024 are not uncommon.
+Because every note must start and end on a MIDI tick, the PPQ is usually set to divide every note in the song evenly. Since music will frequently have notes that have both powers of 2 and factors of 3 in their durations, commonly-used PPQ values have several factors of each: 120 (= 2 * 3 * 4 * 5), 480 (= 2 * 2 * 2 * 3 * 4 * 5), and 960 (= 2 * 2 * 2 * 2 * 3 * 4 * 5) are the most-commonly seen. Occasionally, for music with no triples, powers of 2 are used; PPQ value of 512 and 1024 are not uncommon.
 
 ChiptuneSAK defaults to a PPQ of 960, which allows fine-resolution playback of most music.
 
@@ -55,7 +55,7 @@ Humans, on the other hand, do not perceive music in a stateless way.  We think o
 MIDI Keyswitches
 ++++++++++++++++
 
-Some modern virtual instruments (such as Garritan) use `keyswitches <https://blog.presonus.com/index.php/2018/11/30/friday-tips-keyswitching-made-easy/>`_ , specific (usually low) MIDI notes that trigger real-time modification of instrument sounds during performance. This practice violates the spirit of the MIDI standard, in that it uses *notes* to trigger *effects*, something that was meant to be done via MIDI controllers and program messages.
+Some modern virtual instruments (such as Garritan) use `keyswitches <https://web.archive.org/web/20181206171412/http://blog.presonus.com:80/index.php/2018/11/30/friday-tips-keyswitching-made-easy/>`_ , specific (usually low) MIDI notes that trigger real-time modification of instrument sounds during performance. This practice violates the spirit of the MIDI standard, in that it uses *notes* to trigger *effects*, something that was meant to be done via MIDI controllers and program messages.
 
 Whether or not it is a good idea, the practice exists and as a result MIDI files will often contain spurious notes that are meant as keyswitches and not meant to be played back.  ChiptuneSAK will, by default, remove the keyswitch notes (noes with MIDI number <= 8) when importing a MIDI file, but the option can be overridden.
 

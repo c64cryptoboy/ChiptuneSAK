@@ -10,7 +10,7 @@ This example processes a MIDI file captured from Betrayal at Krondor to both she
 a GoatTracker song.
 
 It is an example of extremely complex music processing, done entirely in ChiptuneSAK.
-A program called MidiEditor (windows / linux, https://www.midieditor.org/), was used to
+A program called MidiEditor (windows / linux, https://github.com/markusschwenk/midieditor), was used to
 inspect the MIDI file, evaluate and plan the required transformations, and verify the results.
 
 It shows the steps needed for this conversion:

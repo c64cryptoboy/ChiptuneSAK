@@ -9,13 +9,10 @@ from math import log2
 from chiptunesak.errors import *
 
 
-# Version information.  Update BUILD_VERSION with every significant bugfix;
-# update MINOR_VERSION with every feature addition
-MAJOR_VERSION = 0
-MINOR_VERSION = 6
-BUILD_VERSION = 0
-
-CHIPTUNESAK_VERSION = f"{MAJOR_VERSION}.{MINOR_VERSION}.{BUILD_VERSION}"
+# The build and Sphinx read this version.  Bump the last number for a
+# significant bugfix and the middle number for a new feature.
+CHIPTUNESAK_VERSION = "0.6.1"
+MAJOR_VERSION, MINOR_VERSION, BUILD_VERSION = map(int, CHIPTUNESAK_VERSION.split("."))
 CHIPTUNESAK_RELEASE = f"{MAJOR_VERSION}.{MINOR_VERSION}"
 
 BIG_NUMBER = 0xFFFFFFFF
@@ -158,7 +155,7 @@ def midi_num_to_freq_arch(midi_num, cents=0, arch=DEFAULT_ARCH, tuning=CONCERT_A
     """
     if arch not in ('NTSC-C64', 'PAL-C64'):
         raise ChiptuneSAKValueError("Error: arch type not supported for freq conversion")
-    # ref: https://codebase64.org/doku.php?id=base:how_to_calculate_your_own_sid_frequency_table
+    # ref: https://codebase64.net/doku.php?id=base:how_to_calculate_your_own_sid_frequency_table
     # SID oscillator is 24-bit (phase-accumulating design)
     return round((0x1000000 / ARCH[arch].system_clock) * midi_num_to_freq(midi_num, cents, tuning))
 

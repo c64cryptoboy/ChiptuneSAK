@@ -46,7 +46,7 @@ def main():
 
     instruments = ('piano', 'piano', 'piano')
     if args.instruments:
-        instruments = (i.lower() for i in args.instruments)
+        instruments = tuple(i.lower() for i in args.instruments)
 
     # if -t flag not used, look at output filename extension
     if args.type is None:

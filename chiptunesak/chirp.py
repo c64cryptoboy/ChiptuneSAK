@@ -617,17 +617,7 @@ class ChirpSong(ChiptuneSAKBase):
         :type triplets_allowed: bool
         """
 
-        if '.' in min_note_duration_string:
-            dotted_allowed = True
-            min_note_duration_string = min_note_duration_string.replace('.', '')
-        if '-3' in min_note_duration_string:
-            triplets_allowed = True
-            min_note_duration_string = min_note_duration_string.replace('-3', '')
-        qticks = int(self.metadata.ppq * constants.DURATION_STR[min_note_duration_string])
-        if dotted_allowed:
-            qticks //= 2
-        if triplets_allowed:
-            qticks //= 3
+        qticks = quantization_ticks(self.metadata.ppq, min_note_duration_string, dotted_allowed, triplets_allowed)
         self.quantize(qticks, qticks)
 
     def is_quantized(self):
@@ -969,7 +959,7 @@ class ChirpSong(ChiptuneSAKBase):
         if len(self.time_signature_changes) == 0 or self.time_signature_changes[0].start_time != 0:
             raise ChiptuneSAKValueError("No starting time signature")
         n_time_signature_changes = len(self.time_signature_changes)
-        while itime < n_time_signature_changes and self.time_signature_changes[itime].start_time < time_in_ticks:
+        while itime < n_time_signature_changes and self.time_signature_changes[itime].start_time <= time_in_ticks:
             itime += 1
         return self.time_signature_changes[itime - 1]
 
@@ -986,7 +976,7 @@ class ChirpSong(ChiptuneSAKBase):
         if len(self.key_signature_changes) == 0 or self.key_signature_changes[0].start_time != 0:
             raise ChiptuneSAKValueError("No starting time signature")
         n_key_signature_changes = len(self.key_signature_changes)
-        while ikey < n_key_signature_changes and self.key_signature_changes[ikey].start_time < time_in_ticks:
+        while ikey < n_key_signature_changes and self.key_signature_changes[ikey].start_time <= time_in_ticks:
             ikey += 1
         return self.key_signature_changes[ikey - 1]
 
@@ -1113,6 +1103,17 @@ def find_duration_quantization(durations, qticks_note):
         current_q = tmp_q // 2
         ratio = min_length / current_q
     return current_q
+
+
+def quantization_ticks(ppq, note_name, dotted_allowed=False, triplets_allowed=False):
+    """Return the grid spacing in ticks for a named note value."""
+    base_note = note_name.replace('.', '').replace('-3', '')
+    qticks = int(ppq * constants.DURATION_STR[base_note])
+    if dotted_allowed or '.' in note_name:
+        qticks //= 2
+    if triplets_allowed or '-3' in note_name:
+        qticks //= 3
+    return qticks
 
 
 def quantize_fn(t, qticks):

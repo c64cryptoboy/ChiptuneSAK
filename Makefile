@@ -11,10 +11,8 @@ test:
 	# @$(MAKE) -C examples python3 lechuck.py
 
 clean:
-	git reset --hard
-	git clean -fdx --exclude venv/
+	$(RM) -r -- docs/_build chiptunesak.egg-info build/lib/chiptunesak
 
 venv:
 	python3 -m venv venv
-	./venv/bin/pip install -e .
-	./venv/bin/pip install -r requirements.txt
+	./venv/bin/python -m pip install -r requirements.txt

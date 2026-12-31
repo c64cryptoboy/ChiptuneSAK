@@ -12,7 +12,7 @@
 #    This started as a direct python adaptation of SIDDump.  At this time, the original
 #    C code is still included in this file as reference.  It made heavy use of macros
 #    (something python doesn't have) for register/value/address polymorphism.
-# 2) python code: py65: https://github.com/eteran/pretendo/blob/master/doc/cpu/6502.txt
+# 2) python code: py65: https://github.com/mnaberez/py65
 #    If I had just imported this library, I would have been done.  But then I wouldn't have
 #    learned nearly as much while getting bugs out of this emulator.
 # 3) python code: The Pretendo NES emulator:

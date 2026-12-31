@@ -5,6 +5,17 @@ Version History
 Release History
 ---------------
 
+0.6.1 (unreleased)
+++++++++++++++++++
+
+* Install the GoatTracker instruments with the library and honor custom instrument directories.
+* Keep tempo and signature edits on MIDI export, and handle SysEx in Type 1 note tracks.
+* Apply key and time signatures at their change ticks.  Report the mean error per note in fitPPQ.
+* Refresh SID captures when capture options change.  Keep the full capture for subsequent conversions.
+* Honor the compression setting that disables transposition.
+* Fix selected-track quantization and C128 instrument selection.  Protect MIDI input when generating LilyPond scores.
+* Limit the clean target to generated files and update broken reference links.
+
 0.6.0 (2020-08-28)
 ++++++++++++++++++
 

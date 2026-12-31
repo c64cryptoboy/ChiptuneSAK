@@ -51,7 +51,7 @@ class MIDI(ChiptuneSAKIO):
         :keyword options:
             * **keyswitch** (bool) Remove keyswitch notes with midi number <=8 (default True)
             * **polyphony** (bool) Allow polyphony (removal occurs after any quantization) (default True)
-            * **quantize** (str)
+            * **quantization** (str)
 
                 - 'auto': automatically determines required quantization
                 - '8', '16', '32', etc. : quantize to the named duration
@@ -100,7 +100,7 @@ class MIDI(ChiptuneSAKIO):
         channels = set()
         for msg in midi_track:
             current_time += msg.time
-            if not msg.is_meta:
+            if not msg.is_meta and hasattr(msg, 'channel'):
                 # Keep track of unique channels for non-meta messages
                 channels.add(msg.channel)
             # Some MIDI devices use a note_on with velocity of 0 to turn notes off.
@@ -126,8 +126,11 @@ class MIDI(ChiptuneSAKIO):
                 chirp_track.program_changes.append(ProgramEvent(current_time, int(msg.program)))
             elif msg.is_meta and msg.type == 'track_name':
                 chirp_track.name = msg.name.strip()
+            # These events are managed globally by get_meta(), not by the note track.
+            elif msg.type in ('set_tempo', 'time_signature', 'key_signature'):
+                continue
             # Other messages of interest in the track are stored in a separate list as native MIDI messages
-            elif msg.is_meta or (msg.type in ChirpTrack.other_message_types):
+            elif msg.is_meta or msg.type == 'sysex' or (msg.type in ChirpTrack.other_message_types):
                 chirp_track.other.append(OtherMidiEvent(current_time, msg))
         #  Turn off any notes left on
         for n in current_notes_on:
