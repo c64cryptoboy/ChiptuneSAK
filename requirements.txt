@@ -1,11 +1,10 @@
-matplotlib
-mido
-more-itertools
-numpy
-parameterized
-
-# Purely for developing
+# Development checkout, including the documentation dependencies
+-e .[docs]
+build
 flake8
-sphinx
-sphinx-rtd-theme>=3,<4
 twine
+
+# Extended emulator tests, resource downloads, and sandbox plotting
+parameterized
+requests
+matplotlib

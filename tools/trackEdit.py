@@ -1,7 +1,7 @@
 import argparse
 from os import path
 
-from chiptunesak import midi
+from chiptunesak import chirp, constants, midi
 
 
 def main():
@@ -33,21 +33,41 @@ def main():
     song = midi.MIDI().to_chirp(args.midi_in_file)
 
     track = None
-    if all(t.isdigit() for t in args.track):
-        track = song.tracks[int(args.track) - 1]
-        print("Editing track %d" % int(args.track))
+    try:
+        track_number = int(args.track)
+    except ValueError:
+        track_number = None
+    if track_number is not None:
+        if not 1 <= track_number <= len(song.tracks):
+            parser.error('Track number must be between 1 and %d.' % len(song.tracks))
+        track = song.tracks[track_number - 1]
+        print("Editing track %d" % track_number)
     else:
         for t in song.tracks:
             if t.name == args.track:
                 track = t
         if track is None:
-            print('Track %s not found. Available tracks:')
+            print('Track %s not found. Available tracks:' % args.track)
             for t in song.tracks:
                 print(t.name)
             parser.error('No track named %s found.' % args.track)
 
     if args.name:
         track.name = args.name
+
+    if args.quantizeauto:
+        track.quantize(*track.estimate_quantization())
+    elif args.quantizenote:
+        if args.quantizenote not in constants.DURATION_STR:
+            parser.error('Unknown note value: %s' % args.quantizenote)
+        qticks = chirp.quantization_ticks(song.metadata.ppq, args.quantizenote)
+        if qticks == 0:
+            parser.error('This note value is shorter than one MIDI tick.')
+        track.quantize(qticks, qticks)
+    elif args.quantizeticks is not None:
+        if args.quantizeticks <= 0:
+            parser.error('Quantization ticks must be positive.')
+        track.quantize(args.quantizeticks, args.quantizeticks)
 
     if args.quantizelongticks:
         print("Quantizing long notes to %d" % args.quantizelongticks)

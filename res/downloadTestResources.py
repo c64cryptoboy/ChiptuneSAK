@@ -143,11 +143,9 @@ def main():
 
     # MS-DOS music examples
 
-    resources.append(ResourceFile(
-        'https://www.midiarchive.co.uk/downloadfile/Games/Monkey%20Island%201/Monkey%20Island%201%20-%20The%20Ghost%20Pirate%20Lechuck%20Ver%203.mid',
-        'examples/data/lechuck',
-        'MonkeyIsland_LechuckTheme.mid'
-    ))
+    # LeChuck MIDI is already bundled in examples/data/lechuck/MonkeyIsland_LechuckTheme.mid.
+    # Original source (now returns HTML instead of MIDI):
+    # https://www.midiarchive.co.uk/downloadfile/Games/Monkey%20Island%201/Monkey%20Island%201%20-%20The%20Ghost%20Pirate%20Lechuck%20Ver%203.mid
 
     resources.append(ResourceFile(
         'http://youdzone.com/testData/msdos/betrayalKrondorMercantile.mid',

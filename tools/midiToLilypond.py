@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 import subprocess
 
 from chiptunesak import midi
@@ -19,6 +20,13 @@ def main():
 
     args = parser.parse_args()
 
+    midi_path = Path(args.midi_in_file)
+    if midi_path.suffix.lower() not in ('.mid', '.midi'):
+        parser.error('input filename must have a .mid or .midi suffix')
+    ly_path = midi_path.with_suffix('.ly')
+    if ly_path.exists() and midi_path.samefile(ly_path):
+        parser.error('Lilypond output must not refer to the MIDI input file')
+
     lp = Lilypond()
 
     if args.autosort:
@@ -30,10 +38,9 @@ def main():
     print('Converting to measures...')
     mchirp_song = chirp_song.to_mchirp()
     print('Generating lilypond...')
-    ly_name = args.midi_in_file.replace('.mid', '.ly')
-    lp.to_file(mchirp_song, ly_name)
+    lp.to_file(mchirp_song, ly_path)
 
-    subprocess.call('lilypond -o %s %s' % (args.out_folder, ly_name), shell=True)
+    subprocess.run(['lilypond', '-o', args.out_folder, str(ly_path)], check=True)
 
     print("\ndone")
 

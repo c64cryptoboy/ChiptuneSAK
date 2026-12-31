@@ -44,7 +44,7 @@ def big_endian_int(a_bytearray, signed=False):
 
 
 # group()/join()/hexdump()
-# adapted from http://code.activestate.com/recipes/579064-hex-dump/
+# adapted from https://github.com/ActiveState/code/tree/master/recipes/Python/579064_Hex_Dump
 def group(a, *ns):
     for n in ns:
         a = [a[i:i + n] for i in range(0, len(a), n)]

@@ -41,7 +41,7 @@ Next, create a .d64 floppy disk image and write the lechuck.prg export to that i
 
 * On windows, we recommend using `DirMaster <https://style64.org/dirmaster>`_ for .d64 management
 
-* If you plan to script some of the steps of creating disk images and placing generated files into them, you can use the python `subprocess module <https://docs.python.org/3/library/subprocess.html>`_ to automate calls to the `c1541(.exe) <https://vice-emu.sourceforge.io/vice_13.html>`_ command line utility.
+* If you plan to script some of the steps of creating disk images and placing generated files into them, you can use the python `subprocess module <https://docs.python.org/3/library/subprocess.html>`_ to automate calls to the `c1541(.exe) <https://vice-emu.sourceforge.io/vice_14.html>`_ command line utility.
 
 Copy-and-paste the following BASIC music driver program into a running C64 VICE instance:
 

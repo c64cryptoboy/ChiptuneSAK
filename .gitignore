@@ -14,4 +14,6 @@ __pycache__/
 /tests/data/
 /tests/temp/
 /chiptunesak.egg-info/
+/build/
+/dist/
 

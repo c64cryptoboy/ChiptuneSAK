@@ -84,6 +84,20 @@ class SID(ChiptuneSAKIO):
         self.set_options(**self.options_with_defaults)
 
         self.sid_dump = None
+        self._captured_options = None
+
+    def _capture_options(self):
+        # Row reduction and verbosity do not change the captured SID data.
+        return {name: value for name, value in self._options.items()
+                if name not in ('gcf_row_reduce', 'verbose')}
+
+    def _dump_for_export(self, **kwargs):
+        self.set_options(**kwargs)
+        # Import again if the file or any capture setting changed since capture().
+        if self.sid_dump is None or self._captured_options != self._capture_options():
+            self.capture()
+        # Reduction replaces the row list.  Keep the full capture for the next export.
+        return copy.copy(self.sid_dump) if self.get_option('gcf_row_reduce') else self.sid_dump
 
     def set_options(self, **kwargs):
         """
@@ -129,6 +143,7 @@ class SID(ChiptuneSAKIO):
             verbose=self.get_option('verbose')
         )
         self.sid_dump = sid_dump
+        self._captured_options = self._capture_options()
 
         return sid_dump
 
@@ -155,14 +170,7 @@ class SID(ChiptuneSAKIO):
             * **verbose** (bool = True) - print details to stdout
         """
 
-        # If we don't have the SID import yet (via a prior capture() call) or if
-        # the requested input filename is different than the one we used in
-        # capture(), then import the SID file
-        sid_dump = self.sid_dump
-        if sid_dump is None or self.get_option('sid_in_filename') != sid_in_filename:
-            kwargs['sid_in_filename'] = sid_in_filename
-            self.set_options(**kwargs)
-            sid_dump = self.capture()
+        sid_dump = self._dump_for_export(sid_in_filename=sid_in_filename, **kwargs)
 
         # create a more summarized representation by removing empty rows while
         # maintaining structure
@@ -217,10 +225,7 @@ class SID(ChiptuneSAKIO):
         :param output_filename: output CSV filename
         :type output_filename: str
         """
-        sid_dump = self.sid_dump
-        if sid_dump is None:  # If not None, sid export already created by capture() call
-            self.set_options(**kwargs)
-            sid_dump = self.capture()
+        sid_dump = self._dump_for_export(**kwargs)
 
         # create a more summarized representation by removing empty rows while maintaining structure
         if self.get_option('gcf_row_reduce'):

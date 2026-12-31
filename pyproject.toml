@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chiptunesak"
+dynamic = ["version", "license"]
+description = "Generalized pipeline for processing music and targeting various constrained playback environments"
+readme = "README.md"
+authors = [{name = "David Youd", email = "cryptoboy@gmail.com"}]
+requires-python = ">=3.8"
+classifiers = [
+    # 'Development Status :: 5 - Production/Stable',
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+dependencies = [
+    "mido",
+    "more-itertools",
+    "importlib-resources>=5; python_version < '3.9'",
+]
+
+[project.urls]
+Homepage = "https://github.com/c64cryptoboy/ChiptuneSAK"
+Documentation = "https://chiptunesak.readthedocs.io/"
+
+[project.optional-dependencies]
+docs = ["sphinx", "sphinx-rtd-theme>=3,<4"]
+
+[tool.setuptools]
+packages = ["chiptunesak", "chiptunesak.gtInstruments"]
+package-dir = {"chiptunesak.gtInstruments" = "res/gtInstruments"}
+
+[tool.setuptools.dynamic]
+version = {attr = "chiptunesak.constants.CHIPTUNESAK_VERSION"}
+
+[tool.setuptools.package-data]
+"chiptunesak.gtInstruments" = ["*.ins"]
