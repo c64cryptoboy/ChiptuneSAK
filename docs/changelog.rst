@@ -19,6 +19,7 @@ Release History
 * Install the GoatTracker instruments with the library and honor custom instrument directories.
 * Keep tempo and signature edits on MIDI export, and handle SysEx in Type 1 note tracks.
 * Apply key and time signatures at their change ticks.  Report the mean error per note in fitPPQ.
+* Stop a SID import if initialization or a single play call does not finish within 1,048,576 instructions.  The importer raises ``ChiptuneSAKContentError`` instead of running indefinitely.
 * Refresh SID captures when capture options change.  Keep the full capture for subsequent conversions.
 * Honor the compression setting that disables transposition.
 * Fix selected-track quantization and C128 instrument selection.  Protect MIDI input when generating LilyPond scores.
