@@ -141,7 +141,6 @@ class SID(ChiptuneSAKIO):
 
         return sid_dump
 
-    # def to_rchirp(self, sid_in_filename, /, **kwargs):  # 3.8...
     def to_rchirp(self, sid_in_filename, **kwargs):
         """
         Converts a SID subtune into an RChirpSong
@@ -209,7 +208,6 @@ class SID(ChiptuneSAKIO):
         rchirp_song.set_row_delta_values()
         return rchirp_song
 
-    # def to_csv_file(self, output_filename, /, **kwargs):  # requires 3.8...
     def to_csv_file(self, output_filename, **kwargs):
         """
         Convert a SID subtune into a CSV file

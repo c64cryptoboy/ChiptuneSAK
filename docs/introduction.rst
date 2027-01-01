@@ -9,7 +9,7 @@ ChiptuneSAK
 
 **C**\ hiptune **S**\ wiss **A**\ rmy **K**\ nife is a Python music processing toolset for note data.  It can transform music originating from (or being imported into) a constrained playback environment.  The goal of ChiptuneSAK is to take some of the tedium out of processing chiptune music.
 
-A typical ChiptuneSAk workflow would consist of these steps:
+A typical ChiptuneSAK workflow would consist of these steps:
 
 #. Import note data from a music format
 
@@ -39,7 +39,23 @@ Our `CRX2020 <http://www.crxevent.com>`_ announcement `slides <https://github.co
 What do I need to run ChiptuneSAK?
 ++++++++++++++++++++++++++++++++++
 
-ChiptuneSAK requires a computer with a Python interpreter (v3.8 or higher).  It will run on Windows, MacOS, and linux.
+ChiptuneSAK 0.7.0 requires **Python 3.12 or later** on Windows, macOS, and
+Linux.  If your virtual environment uses an older interpreter, create a new
+one with Python 3.12 or later.  To check the interpreter, install the library,
+and check the installed version, run:
+
+.. code-block:: console
+
+    $ python --version
+    $ python -m pip install "chiptunesak>=0.7.0"
+    $ python -c "from importlib.metadata import version; print(version('chiptunesak'))"
+
+The latest manual may describe changes that are not yet on
+`PyPI <https://pypi.org/project/chiptunesak/>`_.  If the version you need is
+not listed, use a `checkout <https://github.com/c64cryptoboy/ChiptuneSAK>`_
+and run ``python -m pip install .`` from the project root.  The library includes
+the GoatTracker instruments.  For the examples, test data, and command-line
+tools, use the checkout and follow the development instructions in the README.
 
 
 What are some limitations of ChiptuneSAK?
@@ -57,8 +73,7 @@ ChiptuneSAK is primarily concerned with processing note *content* as opposed to 
 How mature is ChiptuneSAK?
 ++++++++++++++++++++++++++
 
-ChiptunesSAK should be considered to be at an **alpha** level of maturity.  For instance, the SID Importer has been tested on
-tens of SIDs, but has not yet been scripted to run all of `HVSC <https://www.hvsc.c64.org/>`_, a process that will improve
-robustness and account for important edge cases.  This process should occur over the next few months.
-
-ChiptuneSAK will eventually released as a PyPI package, but for the moment is it only available as a Github repository.
+ChiptuneSAK is still in **alpha**.  Interfaces can change before 1.0.
+Check the :ref:`Version History` before upgrading.  For 0.7.0, see
+:ref:`Migrating to Measure-Relative Event Times` if you edit measures,
+and :ref:`Handling Errors` if your code handles conversion failures.

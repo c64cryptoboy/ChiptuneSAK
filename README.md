@@ -1,12 +1,12 @@
 # ChiptuneSAK
 
-![logo](https://github.com/c64cryptoboy/ChiptuneSAK/blob/master/res/logoSmall.png)
+![logo](https://raw.githubusercontent.com/c64cryptoboy/ChiptuneSAK/master/res/logoSmall.png)
 
 ChiptuneSAK (**S**wiss **A**rmy **K**nife) is a generalized pipeline for processing music note data and targeting various constrained playback environments.
 
 ChiptuneSAK can import music from many formats and converts it to a common representation called chirp (**CH**iptunesak **I**ntermediate **R**e**P**resentation).  Chirp can be processed and transformed in many ways, and then exported to various playback formats and environments.
 
-ChiptuneSAK documention is on [readthedocs.io](https://chiptunesak.readthedocs.io)
+Read the [manual](https://chiptunesak.readthedocs.io/en/latest/) or check the [version history](https://chiptunesak.readthedocs.io/en/latest/changelog.html) before upgrading.
  
 ## Background
 In the past, we've written a number of one-off note data processing tools for previous projects (e.g. the  [ten-Commodore Orchestrion](https://hackaday.com/2019/09/07/how-many-commodores-does-it-take-to-crack-a-nut/), an Unknown Realm Bard midi->ml64 importer, etc.).  And with more similar projects on the way, it became apparent that there were opportunities to introduce generality and reusability into our processing pipelines.  Therefore, our separate efforts have been redirected into this library.  Its workflow is inspired by the LLVM compiler framework, which accepts many programming languages, "raises" them to a common intermediate format that can be manipulated, then "lowers" the code to many target platforms.
@@ -29,7 +29,7 @@ The code is currently in an alpha state.  Fundamental data representations have 
 ### Music importers
 
 * Standard [MIDI](https://midi.org/standard-midi-files) file (type 0 or 1):  Contains note on/off events in delta time format
-* Commodore Plus/4 TED: [capture a self-contained music routine](docs/ted.rst) from a PRG using known entry points and one call per video field.
+* Commodore Plus/4 TED: [capture a self-contained music routine](https://chiptunesak.readthedocs.io/en/latest/ted.html) from a PRG using known entry points and one call per video field.
 * Commodore 64 [SID files](https://www.hvsc.c64.org/download/C64Music/DOCUMENTS/SID_file_format.txt): C64 code that plays music (minus the playloop), wrapped with metadata and well-defined entry points.  ChiptuneSAK supports PSID and some RSID.  The importer is proposed as open-source alternative to SID2MIDI.
 * [GoatTracker 2](https://sourceforge.net/p/goattracker2/code/HEAD/tree/): A Commodore 64 pattern-based music editor for Windows/linux/MacOS
 * [GoatTracker 2 Stereo](https://sourceforge.net/projects/goattracker2/files/GoatTracker%202%20Stereo/) (2SID)
@@ -88,92 +88,59 @@ The code is currently in an alpha state.  Fundamental data representations have 
 
 ## Requirements/Building
 
-### Install from a checkout
+ChiptuneSAK 0.7.0 requires [Python 3.12 or later](https://www.python.org/downloads/).  If your virtual environment uses an older interpreter, create a new one with Python 3.12 or later.  The library includes the GoatTracker instruments.  The examples, test data, and command-line tools are part of the checkout, not the installed package.
 
-From the project root in a virtual environment, run `python -m pip install .` to use the library.  This includes the GoatTracker instruments.  The examples and command-line tools run from the checkout, not from the installed package.
+### Install the library
 
-For development, use Python 3.12 and run `python -m pip install -r requirements.txt` instead.  This installs ChiptuneSAK in editable mode, so changes take effect without reinstalling.  To build just the manual, run `python -m pip install ".[docs]"` and follow **Generating Documentation** below.
+To install a [PyPI release](https://pypi.org/project/chiptunesak/) with the features described here, run:
 
-* [Python 3.8+](https://www.python.org/downloads/)
-* [Lilypond](https://lilypond.org/download.html) is needed to render sheet music, not to import MIDI.
-    * Must be in your path (e.g., "C:\Program Files (x86)\LilyPond\usr\bin")
-* [MidiEditor](https://github.com/markusschwenk/midieditor) - *optional, useful for visualizing what is happening to the midi files*
+```sh
+python --version
+python -m pip install "chiptunesak>=0.7.0"
+python -c "from importlib.metadata import version; print(version('chiptunesak'))"
+```
 
-### Bootstrap: Ubuntu 20.04
+If PyPI does not yet list 0.7.0 or later, use a [checkout](https://github.com/c64cryptoboy/ChiptuneSAK) instead.  From the project root, run `python -m pip install .` for the library or follow the development instructions below for an editable installation.
 
-```bash
-# Install system dependencies
-sudo apt install lilypond python3-venv build-essential
+[LilyPond](https://lilypond.org/download.html) is needed to render sheet music, not to import MIDI.  Put the `lilypond` executable on your path to use the rendering examples.  [MidiEditor](https://github.com/markusschwenk/midieditor) is optional for inspecting MIDI files.
 
-# Convenience Make target for setting things up
-make venv
+### Development setup
+
+Use Python 3.12 for development.  From the project root, choose the commands for your platform.  The development requirements install the library in editable mode, so source changes take effect without reinstalling.
+
+**Linux or macOS**
+
+```sh
+python3.12 -m venv venv
 source venv/bin/activate
-
-## Or if you prefer setting things up manually, you might do something like:
-
-# Make and activate a Python virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install ChiptuneSAK in editable mode and its development dependencies
-pip3 install -r requirements.txt
-
-# Run the unittests to make sure things are working as expected
-python3 -m unittest discover -p "*Test.py"
+python -m pip install -r requirements.txt
+python -m unittest discover -p "*Test.py" -v
 ```
 
-### Bootstrap: Windows 10
+On Ubuntu, install the matching `python3.12-venv` package if the interpreter cannot create the environment.  If `python3` is Python 3.12, `make venv` is a shortcut for creating the environment and installing the requirements.
 
-The following instructions make the following assumptions:
+**Windows PowerShell or Command Prompt**
 
-* You installed [Python 3.8 from the Windows Store](https://www.microsoft.com/en-us/p/python-38/9mssztt1n39l)
-* You are installing using Windows PowerShell or the Command Prompt
+With Python 3.12 and the Python launcher installed, run:
 
-```ps1
-# If PowerShell, run as Admin:
-
-# Set Powershell Execution Policy to all running local scripts:
-Set-ExecutionPolicy RemoteSigned
-# Answer "[A] Yes to All" when prompted
+```powershell
+py -3.12 -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m unittest discover -p "*Test.py" -v
 ```
 
-```ps1
-# Compare your Python version to what was used writing this README
-python --version  # Python 3.8.3
-
-# Create a Python virtual environment (EXPLICITLY use `python` instead of `python3`)
-python -m venv venv
-.\venv\Scripts\Activate
-
-# Install ChiptuneSAK in editable mode and its development dependencies
-pip install -r .\requirements.txt
-
-# Run the unittests to make sure things are working as expected
-tests\testall.bat
-```
+This uses the virtual environment directly.  No activation or change to PowerShell's execution policy is needed.  In the commands below, use `.\venv\Scripts\python.exe` in place of `python` if the environment is not active.
 
 ## Generating Documentation
 
-from docs folder:
-
-`make html`
+From the project root, run `python -m sphinx -b html docs docs/_build/html`, then open `docs/_build/html/index.html`.  To build just the manual without the full development environment, install the documentation dependencies first with `python -m pip install ".[docs]"`.
 
 ## Running Tests
 
-The standard tests use the bundled data.  The C64 boot test skips if its ROMs are unavailable.  To download optional resources from the root folder:
+The standard tests use the bundled data.  The C64 boot test skips if its ROMs are unavailable.  To download optional resources from a development checkout, run `python res/downloadTestResources.py` from the project root.
 
-`python3 res/downloadTestResources.py`
-
-from test folder:
-
-`python3 -m unittest discover -p "*Test.py" -v`
-
-or for an individual test:
-
-`python3 -m unittest chirpTest.py`
+To run one test module, use `python -m unittest tests.chirpTest -v`.
 
 ## Run a simple example
 
-from `examples/` folder:
-
-`python3 lechuck.py`
+From the project root, run `python -m examples.lechuck` to convert the example MIDI file to a stereo GoatTracker song.  Look for `LeChuck.sng` in `examples/data/lechuck/`.
