@@ -7,6 +7,7 @@ ChiptuneSAK Music Formats
 
    midi
    sid
+   ted
    goattracker
    sheetmusic
    c128BASIC
