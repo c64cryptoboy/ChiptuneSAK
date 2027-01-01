@@ -4,6 +4,7 @@ import functools
 from chiptunesak import chirp
 from chiptunesak.constants import DURATION_STR, DEFAULT_MIDI_PPQN
 from chiptunesak import midi
+from chiptunesak.errors import ChiptuneSAKException
 
 """ This module contains an algorithm to estimate offset and scale factors for MIDI songs that do not have
     an accurate ppq.  It attempts to infer the ppq from the note starts alone, assuming a minimum note-to-note
@@ -119,4 +120,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except ChiptuneSAKException as error:
+        raise SystemExit(str(error)) from None

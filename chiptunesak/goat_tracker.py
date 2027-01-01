@@ -78,7 +78,7 @@ class GoatTracker(base.ChiptuneSAKIO):
             # Check for legal maximum pattern length
             if op == 'max_pattern_len':
                 if not (1 <= val <= GT_MAX_ROWS_PER_PATTERN):
-                    raise Exception("Error: max rows for a pattern out of range")
+                    raise ChiptuneSAKValueError(f"max_pattern_len must be between 1 and {GT_MAX_ROWS_PER_PATTERN}")
             elif op == 'instruments':
                 # Check to be sure instrument names don't include extensions
                 options[op] = [name[:-4] if name.endswith('.ins') else name for name in val]
@@ -92,20 +92,20 @@ class GoatTracker(base.ChiptuneSAKIO):
         Convert an RChirpSong into a GoatTracker .sng file format
 
         :param rchirp_song: rchirp data
-        :type rchirp_song: MChirpSong
+        :type rchirp_song: RChirpSong
         :return: sng binary file format
         :rtype: bytearray
 
         :keyword options:
             * **end_with_repeat** (bool) - True if song should repeat when finished
-            * **max_pattern_len** (int) - Maximum pattern length to use. Must be <= 127
+            * **max_pattern_len** (int) - Maximum pattern length to use, from 1 through 128 rows.
             * **instruments** (list of str) - Instrument names that will be extracted from GT instruments directory
                 **Note**: These instruments are in instrument order, not in voice order!  Multiple voices may use the
                 same instrument, or multiple instruments may be on a voice. The instrument numbers are assigned
                 in the order instruments are processed on conversion to RChirp.
         """
         if rchirp_song.cts_type() != 'RChirp':
-            raise Exception("Error: GoatTracker to_bin() only supports rchirp so far")
+            raise ChiptuneSAKTypeError("GoatTracker.to_bin() requires an RChirpSong")
 
         self.set_options(**kwargs)
 

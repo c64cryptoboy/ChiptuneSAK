@@ -5,19 +5,19 @@ Exceptions for chiptune-sak library
 
 class ChiptuneSAKException(Exception):
     """
-    Generic base class for Chiptune-SAK exceptions
+    Base class for all ChiptuneSAK exceptions.
     """
     pass
 
 
-class ChiptuneSAKTypeError(Exception):
+class ChiptuneSAKTypeError(ChiptuneSAKException):
     """
     Type error
     """
     pass
 
 
-class ChiptuneSAKIOError(Exception):
+class ChiptuneSAKIOError(ChiptuneSAKException):
     """
     IO error
     """

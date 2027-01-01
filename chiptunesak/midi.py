@@ -65,6 +65,7 @@ class MIDI(ChiptuneSAKIO):
         :type filename: str
         :return: chirp song
         :rtype: ChirpSong
+        :raises ChiptuneSAKNotImplemented: The file uses MIDI type 2.
         :keyword options:
             * **keyswitch** (bool) Remove keyswitch notes with midi number <=8 (default True)
             * **polyphony** (bool) Allow polyphony (removal occurs after any quantization) (default True)
@@ -185,11 +186,9 @@ class MIDI(ChiptuneSAKIO):
         # Open the midi file using the Python mido library
         in_midi = mido.MidiFile(input_filename)
         chirp_song.metadata.ppq = in_midi.ticks_per_beat  # Pulses Per Quarter Note (usually 480, but Sibelius uses 960)
-        # If MIDI file is not a Type 0 or 1 file, barf
         if int(in_midi.type) > 1:
-            print("Error: Midi type %d detected. Only midi type 0 and 1 files supported." % (in_midi.type),
-                  file=sys.stderr)
-            sys.exit(1)
+            raise ChiptuneSAKNotImplemented(
+                f"MIDI type {in_midi.type} is not supported.  Use a type 0 or type 1 file.")
 
         # Parse and process the MIDI file into tracks
         # if this is a MIDI type 0 file, then there will only be one track with all the data in it.

@@ -5,6 +5,7 @@ import os
 
 from chiptunesak import constants
 from chiptunesak import midi
+from chiptunesak.errors import ChiptuneSAKException
 from chiptunesak import c128_basic
 
 
@@ -63,4 +64,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ChiptuneSAKException as error:
+        raise SystemExit(str(error)) from None

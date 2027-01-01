@@ -2,7 +2,7 @@ import copy
 import argparse
 import os
 
-from chiptunesak.errors import ChiptuneSAKValueError
+from chiptunesak.errors import ChiptuneSAKException, ChiptuneSAKValueError
 from chiptunesak import midi
 
 
@@ -37,4 +37,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except ChiptuneSAKException as error:
+        raise SystemExit(str(error)) from None
