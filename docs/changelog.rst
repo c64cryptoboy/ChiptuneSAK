@@ -5,7 +5,7 @@ Version History
 Release History
 ---------------
 
-0.7.0 (unreleased)
+0.7.0 (2027-01-01)
 ++++++++++++++++++
 
 **Upgrading:** This release requires **Python 3.12 or later**.  Create a new
