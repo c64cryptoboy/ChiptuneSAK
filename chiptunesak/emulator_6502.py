@@ -88,7 +88,7 @@ class Cpu6502Emulator:
 
     def set_mem(self, loc, val):
         if not (0 <= val <= 255):
-            exit("Error: POKE(%d),%d out of range" % (loc, val))
+            raise ChiptuneSAKValueError("Error: POKE(%d),%d out of range" % (loc, val))
 
         self.memory[loc] = val
 

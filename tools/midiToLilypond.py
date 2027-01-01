@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 
 from chiptunesak import midi
+from chiptunesak.errors import ChiptuneSAKException
 from chiptunesak.lilypond import Lilypond
 
 """
@@ -46,4 +47,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except ChiptuneSAKException as error:
+        raise SystemExit(str(error)) from None

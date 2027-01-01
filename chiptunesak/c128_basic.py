@@ -5,7 +5,7 @@ from chiptunesak import constants
 from chiptunesak import base
 from chiptunesak import gen_prg
 from chiptunesak import chirp
-from chiptunesak.errors import ChiptuneSAKValueError, ChiptuneSAKContentError
+from chiptunesak.errors import ChiptuneSAKValueError, ChiptuneSAKContentError, ChiptuneSAKTypeError
 
 WHOLE_NOTE = 1152  # counter found in the PLAY routines in the BASIC ROM
 
@@ -104,7 +104,7 @@ class C128Basic(base.ChiptuneSAKIO):
         """
         self.set_options(**kwargs)
         if mchirp_song.cts_type() != 'MChirp':
-            raise Exception("Error: C128Basic to_bin() only supports mchirp so far")
+            raise ChiptuneSAKTypeError("C128Basic.to_bin() requires an MChirpSong")
 
         ascii_prog = self.export_mchirp_to_C128_BASIC(mchirp_song)
 

@@ -9,7 +9,9 @@ I/O Base Class
 
 All import and export of music formats is performed by classes that inherit from the ``chiptunesak.base.ChiptuneSAKIO`` class.
 
-The following methods are available in every I/O class.  If the song format is not supported by the individual I/O class, it will either attempt a conversion or raise a ``chiptunesak.errors.ChiptuneSAKNotImplemented`` exception. Either is acceptable behavior.
+Every I/O class provides the methods below.  An unsupported operation raises
+``ChiptuneSAKNotImplemented``.  Check which song representation an exporter
+accepts.  For example, C128 BASIC requires MChirp, and GoatTracker requires RChirp.
 
 
 Import functions
@@ -26,6 +28,51 @@ Export functions
     :members: to_bin, to_file
     :noindex:
 
+
+Handling Errors
+---------------
+
+A batch importer can skip an unsupported MIDI file and keep going.  Catch
+``ChiptuneSAKNotImplemented`` for that case, or ``ChiptuneSAKException`` for
+any error defined in ``chiptunesak.errors``.
+
+.. code-block:: python
+
+    from chiptunesak import MIDI
+    from chiptunesak.errors import ChiptuneSAKException
+
+    reader = MIDI()
+    for filename in ("first.mid", "second.mid"):
+        try:
+            song = reader.to_chirp(filename)
+        except ChiptuneSAKException as error:
+            print(f"Skipping {filename}: {error}")
+            continue
+        print(filename, len(song.tracks))
+
+Python and third-party exceptions still propagate.  For example, handle
+``OSError`` separately if you also want to skip missing MIDI files.
+
+**Updating existing code:** If you caught ``SystemExit`` around a library
+call, catch the appropriate exception below instead.
+
+===========================================  ==============================
+Failure                                      Exception
+===========================================  ==============================
+MIDI type 2 input                            ``ChiptuneSAKNotImplemented``
+Order list mismatch during compression       ``ChiptuneSAKContentError``
+Byte outside 0 through 255 in ``set_mem()``  ``ChiptuneSAKValueError``
+===========================================  ==============================
+
+Compression changes the song in place.  If it fails, do not export the partial
+result.  Start again from the original song.
+
+``ChiptuneSAKTypeError`` and ``ChiptuneSAKIOError`` now inherit from
+``ChiptuneSAKException``.  Put specific handlers before the common handler
+if you need to distinguish these cases.
+
+The command-line conversion tools print the ChiptuneSAK error to standard
+error and exit with status 1.  Python callers decide how to handle the error.
 
 MIDI
 ----

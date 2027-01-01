@@ -368,6 +368,7 @@ class OnePassGlobal(OnePass):
         :rtype: rchirp.RChirpSong
         """
 
+        rchirp_song.compressed = False
         rchirp_song.patterns = []  # Get rid of any patterns from previous compression
         for iv, v in enumerate(rchirp_song.voices):
             filled_rows = v.make_filled_rows()
@@ -397,7 +398,7 @@ class OnePassGlobal(OnePass):
                     self.used[ig] = True
             assert all(self.used), "Not all rows were used!"
             if not self.validate_orderlist(rchirp_song.patterns, order, len(filled_rows)):
-                exit('Orderlist mismatch')
+                raise ChiptuneSAKContentError(f'Orderlist mismatch in voice {iv + 1}')
             rchirp_song.voices[iv].orderlist = self.make_orderlist(order)
         rchirp_song.compressed = True
         return rchirp_song
@@ -495,6 +496,7 @@ class OnePassLeftToRight(OnePass):
         :rtype: rchirp.RChirpSong
         """
         min_length = self.get_option('min_pattern_length', 126)
+        rchirp_song.compressed = False
         rchirp_song.patterns = []  # Get rid of any patterns from previous compression
         for iv, v in enumerate(rchirp_song.voices):
             filled_rows = v.make_filled_rows()
@@ -527,7 +529,7 @@ class OnePassLeftToRight(OnePass):
                     self.used[ig] = True
             assert all(self.used), "Not all rows were used!"
             if not self.validate_orderlist(rchirp_song.patterns, order, len(filled_rows)):
-                exit('Orderlist mismatch')
+                raise ChiptuneSAKContentError(f'Orderlist mismatch in voice {iv + 1}')
             rchirp_song.voices[iv].orderlist = self.make_orderlist(order)
         rchirp_song.compressed = True
         return rchirp_song

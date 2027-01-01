@@ -164,10 +164,10 @@ class ThinC64Emulator(emulator_6502.Cpu6502Emulator):
         return self.memory[loc]
 
     def set_mem(self, loc, val):
-        self.mem_usage[loc] |= emulator_6502.MEM_USAGE_WRITE
-
         if not (0 <= val <= 255):
-            exit("Error: POKE(%d),%d out of range" % (loc, val))
+            raise ChiptuneSAKValueError("Error: POKE(%d),%d out of range" % (loc, val))
+
+        self.mem_usage[loc] |= emulator_6502.MEM_USAGE_WRITE
 
         if self.set_mem_callback is not None:
             self.set_mem_callback(loc, val)  # ignore the pylint "not callable" error

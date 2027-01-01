@@ -1021,7 +1021,7 @@ class Row:
         self.num_chips = num_chips   # Number of SID chips assumed by SID song
 
         if not 1 <= self.num_chips <= 3:
-            raise Exception("Error: Row must specify 1 to 3 SID chips")
+            raise ChiptuneSAKValueError("A row must specify one, two, or three SID chips")
         self.chips = [Chip() for _ in range(self.num_chips)]
 
     def contains_new_note(self):
@@ -1202,7 +1202,7 @@ class SidImport:
         self.cpu_state.init_cpu(init_addr, subtune)
         while self.cpu_state.runcpu():
             if self.cpu_state.pc > MAX_INSTR:
-                raise Exception("CPU executed a high number of instructions in init routine")
+                raise ChiptuneSAKContentError("CPU executed a high number of instructions in init routine")
 
         # This is often an indication of a problem
         if self.cpu_state.last_instruction == 0x00:
@@ -1227,7 +1227,7 @@ class SidImport:
         # While loop to process play routine
         while self.cpu_state.runcpu():
             if self.cpu_state.pc > MAX_INSTR:
-                raise Exception("CPU executed a high number of instructions in play routine")
+                raise ChiptuneSAKContentError("CPU executed a high number of instructions in play routine")
 
             # siddump.c (reference code) has an interesting bug that appears to be a feature.
             # It exits emulation on RTI and RTS if called when stack is exactly $FF (empty)
@@ -1478,7 +1478,7 @@ class SidImport:
             elif self.arch == 'NTSC-C64':
                 expected_cia_timer = thin_c64_emulator.CIA_TIMER_NTSC
             else:
-                raise Exception('Error: unexpected architecture type "%s"' % self.arch)
+                raise ChiptuneSAKValueError('Error: unexpected architecture type "%s"' % self.arch)
 
             # if not much change, multispeed will snap to 1 (actually, it'll stay at 1)
             if cia_timer != expected_cia_timer:

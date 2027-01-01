@@ -72,6 +72,16 @@ class TestTrackTools(unittest.TestCase):
                     self.assertEqual([self.track_state(t) for t in actual.tracks],
                                      [self.track_state(t) for t in expected.tracks])
 
+    def test_type_two_reports_an_error_without_writing_output(self):
+        song = mido.MidiFile(type=2)
+        song.add_track()
+        song.save(str(self.input))
+        result = self.run_tool('tools.midiTransform', self.output)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn('MIDI type 2', result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertFalse(self.output.exists())
+
     def test_invalid_tracks_do_not_write_output(self):
         for selector in ('0', '-1', '4', 'Missing'):
             with self.subTest(selector=selector):
