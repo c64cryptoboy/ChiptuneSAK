@@ -5,7 +5,6 @@ import copy
 import bisect
 import more_itertools as moreit
 from chiptunesak.base import *
-from chiptunesak import mchirp
 from chiptunesak import rchirp
 from chiptunesak import constants
 
@@ -56,7 +55,9 @@ class Note:
             return [self]
         else:
             new_duration = self.start_time + self.duration - tick_position
-            new_note = Note(tick_position, self.note_num, new_duration, self.velocity, tied_to=True)
+            # A second split (for example at a triplet edge) must preserve the next tie.
+            new_note = Note(tick_position, self.note_num, new_duration, self.velocity,
+                            tied_from=self.tied_from, tied_to=True)
             self.duration = tick_position - self.start_time
             self.tied_from = True
             return [n for n in [self, new_note] if n.duration > 0]
@@ -88,7 +89,8 @@ class ChirpTrack:
         self.qticks_notes = chirp_song.qticks_notes  #: Not start quantization from song
         self.qticks_durations = chirp_song.qticks_durations  #: Note duration quantization
         if mchirp_track is not None:
-            if not isinstance(mchirp_track, mchirp.MChirpTrack):
+            from chiptunesak.mchirp import MChirpTrack
+            if not isinstance(mchirp_track, MChirpTrack):
                 raise ChiptuneSAKTypeError("ChirpTrack init can only import MChirpTrack objects")
             else:
                 self.import_mchirp_track(mchirp_track)
@@ -109,31 +111,41 @@ class ChirpTrack:
             current_note = None
             for n in notes:
                 if current_note is not None:
-                    assert current_note.tied_from, "Continued note should be tied from: %s" % current_note
-                    assert n.tied_to, "Note should be tied to since last note was tied from: %s" % n
-                    assert n.start_time == current_note.start_time + current_note.duration, "Tied notes not adjacent"
+                    if (not n.tied_to or current_note.note_num != n.note_num
+                            or n.start_time != current_note.start_time + current_note.duration):
+                        raise ChiptuneSAKContentError("Tied notes must be adjacent and have the same pitch")
                     current_note.duration += n.duration
                     current_note.tied_from = n.tied_from
                     if not current_note.tied_from:
                         ret_val.append(current_note)
                         current_note = None
+                elif n.tied_to:
+                    raise ChiptuneSAKContentError("Missing start of tied note")
+                elif n.tied_from:
+                    current_note = n
                 else:
-                    if n.tied_from:
-                        current_note = copy.copy(n)
-                    else:
-                        ret_val.append(n)
-                        current_note = None
+                    ret_val.append(n)
+            if current_note is not None:
+                raise ChiptuneSAKContentError("Missing end of tied note")
             return ret_val
 
         self.name = mchirp_track.name
         self.channel = mchirp_track.channel
         # Preserve the quantization from the MChirp
         self.qticks_notes, self.qticks_durations = mchirp_track.qticks_notes, mchirp_track.qticks_durations
-        temp_notes = [e for m in mchirp_track.measures for e in m.events if isinstance(e, Note)]
-        temp_triplets = [e for m in mchirp_track.measures for e in m.events if isinstance(e, Triplet)]
-        temp_notes.extend([e for tp in temp_triplets for e in tp.content if isinstance(e, Note)])
-        self.program_changes = [e for m in mchirp_track.measures for e in m.events if isinstance(e, ProgramEvent)]
-        self.other = [e for m in mchirp_track.measures for e in m.events if isinstance(e, OtherMidiEvent)]
+        # Detach the result from its measures before combining tied fragments.
+        temp_notes = []
+        self.program_changes = []
+        self.other = []
+        for measure in mchirp_track.measures:
+            for tick, event in measure.iter_absolute_events(expand_triplets=True):
+                if isinstance(event, Note):
+                    temp_notes.append(Note(tick, event.note_num, event.duration, event.velocity,
+                                           event.tied_from, event.tied_to))
+                elif isinstance(event, ProgramEvent):
+                    self.program_changes.append(event)
+                elif isinstance(event, OtherMidiEvent):
+                    self.other.append(copy.deepcopy(event))
         temp_notes.sort(key=lambda n: n.start_time)
         self.notes = _anneal_notes(temp_notes)
         self.notes.sort(key=lambda n: (n.start_time, -n.note_num))
@@ -500,7 +512,8 @@ class ChirpSong(ChiptuneSAKBase):
         """
         self.set_options(**kwargs)
         self.set_metadata()
-        return mchirp.MChirpSong(self)
+        from chiptunesak.mchirp import MChirpSong
+        return MChirpSong(self)
 
     def import_mchirp_song(self, mchirp_song):
         """
@@ -516,9 +529,14 @@ class ChirpSong(ChiptuneSAKBase):
         # Now transfer over key signature, time signature, and tempo changes
         # these are stored inside measures for ALL tracks so we only have to extract them from one.
         t = mchirp_song.tracks[0]
-        self.time_signature_changes = [e for m in t.measures for e in m.events if isinstance(e, TimeSignatureEvent)]
-        self.key_signature_changes = [e for m in t.measures for e in m.events if isinstance(e, KeySignatureEvent)]
-        self.tempo_changes = [e for m in t.measures for e in m.events if isinstance(e, TempoEvent)]
+        for measure in t.measures:
+            for _, event in measure.iter_absolute_events():
+                if isinstance(event, TimeSignatureEvent):
+                    self.time_signature_changes.append(event)
+                elif isinstance(event, KeySignatureEvent):
+                    self.key_signature_changes.append(copy.deepcopy(event))
+                elif isinstance(event, TempoEvent):
+                    self.tempo_changes.append(event)
         self.other = copy.deepcopy(mchirp_song.other)
         self.set_metadata()
 

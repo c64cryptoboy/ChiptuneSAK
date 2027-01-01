@@ -25,7 +25,11 @@ class TestExportLilypond(unittest.TestCase):
 
         lilypond.set_options(format='clip', measures=m_song.tracks[0].measures[3:8])
         # lilypond.to_file(m_song, TEST_LY_FILE_CLIP)
+        first = m_song.tracks[0].measures[3]
+        before = list(first.events)
         test_ly = lilypond.to_bin(m_song)
+        self.assertEqual(list(first.events), before)
+        self.assertEqual(lilypond.to_bin(m_song), test_ly)
         test_ly_hash = testing_tools.md5_hash_no_spaces(test_ly)
 
         self.assertEqual(known_good_ly_hash, test_ly_hash)

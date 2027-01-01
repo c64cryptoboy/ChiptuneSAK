@@ -8,6 +8,9 @@ Release History
 0.6.1 (unreleased)
 ++++++++++++++++++
 
+* Move an MChirp measure by changing its start tick.  Event start times still use song ticks, but the contents move with the measure.  See :ref:`Migrating to Measure-Relative Event Times` for iterator examples and changes to event editing.
+* Keep triplet-only final measures, use the last measure's own meter, and handle songs shorter than one measure.  Preserve ties across triplet boundaries and end notes at the cut when trimming a partial measure.
+* Report broken ties on conversion to Chirp and unsupported triplets in C128 BASIC and ML64 measure exports.  Export LilyPond clips without changing the source measure.
 * Reject unknown option names on built-in classes.  The old MIDI keyword ``quantize`` now applies the requested grid and emits a deprecation warning.  Use ``quantization`` instead.
 * Catch library errors with ``ChiptuneSAKException`` instead of ``SystemExit`` for unsupported MIDI input, compression order list mismatches, and invalid emulator byte writes.  See :ref:`Handling Errors` for migration examples.
 * Compare note timing with ``same_timing()`` or all six note fields with ``same_event()``.  The ``==`` operator still compares pitch and duration.

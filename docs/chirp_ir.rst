@@ -78,13 +78,111 @@ MChirp details
 
 The MChirp representation, like the Chirp representation, has song (:ref:`MChirpSong`) and track (:ref:`MChirpTrack`) objects, which, at a high level, behave much like their Chirp counterparts.
 
-However, :ref:`MChirpTrack` objects have a list of :ref:`Measure` objects instead of a list of notes.  Each :ref:`Measure` object contains a list of events that occur in the measure, including :ref:`Note` and :ref:`Rest` objects.  Measures also contain events for the measure number, program changes, tempo changes, etc.
+However, :ref:`MChirpTrack` objects have a list of :ref:`Measure` objects instead of a list of notes.  Each :ref:`Measure` object contains an editable sequence of events that occur in the measure, including :ref:`Note` and :ref:`Rest` objects.  Measures also contain events for the measure number, program changes, tempo changes, etc.
 
 Each :ref:`Measure` is guaranteed to contain exactly the content of a single measure.  All space is used; space between notes is filled with rests.
 
 In a :ref:`Measure`, notes that form triplets are contained within :ref:`Triplet` objects.
 
-To support measure-based representation of notes, two members that refer to ties between notes have been added to the ref:`Note` class:  ``Note.tied_from`` and ``Note.tied_to``.  These members are only used in the MChirp representation.
+To support measure-based representation of notes, two members that refer to ties between notes have been added to the :ref:`Note` class:  ``Note.tied_from`` and ``Note.tied_to``.  These members are only used in the MChirp representation.
+
+Migrating to Measure-Relative Event Times
+*****************************************
+
+Use **offsets** to compare phrases in different measures.  Use **song ticks** to
+line up tracks or export MIDI.  Both count the same ticks, but offset zero is
+the start of the current measure, not necessarily the start of the song.
+
+For example, the melody in ``tests/data/twinkle.mid`` repeats in measures 5
+and 7.  At 960 ticks per quarter note in 4/4 time, the notes are two measures
+apart, yet their offsets match.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Measure
+     - Start
+     - Note offsets
+     - Note starts in song ticks
+   * - 5
+     - 15360
+     - 0, 960, 1920, 2880
+     - 15360, 16320, 17280, 18240
+   * - 7
+     - 23040
+     - 0, 960, 1920, 2880
+     - 23040, 24000, 24960, 25920
+
+Run this example from the project root.  The test MIDI file is in the
+checkout, not in the installed package.
+
+.. code-block:: python
+
+    from chiptunesak import MIDI
+    from chiptunesak.chirp import Note
+
+    song = MIDI().to_chirp("tests/data/twinkle.mid",
+                           quantization="16", polyphony=False)
+    score = song.to_mchirp()
+    bars = score.tracks[0].measures
+
+    def offsets(bar):
+        return [offset for offset, e in bar.iter_relative_events()
+                if isinstance(e, Note)]
+
+    assert offsets(bars[4]) == offsets(bars[6]) == [0, 960, 1920, 2880]
+    for tick, event in bars[6].iter_absolute_events():
+        assert tick == event.start_time
+
+**Existing code:** Reading ``event.start_time`` still gives you song ticks,
+including for events in ``bar.events``.  If you used to subtract
+``bar.start_time``, use ``iter_relative_events()`` instead.  Each pair has
+named fields ``offset`` and ``event``.  Only add the measure start to the
+**offset**, never to ``event.start_time``.
+
+Both iterators include rests, measure markers, and changes of instrument,
+tempo, key, and meter.  A change at the next barline belongs to the next
+measure.  As before, MChirp places key and meter changes at the barline.
+By default, each triplet is one event.  Pass ``expand_triplets=True`` to
+either iterator to get its notes and rests in time order instead.  Their
+offsets still count from the barline, not the beginning of the triplet.
+
+**Moving a phrase:** Setting ``bar.start_time`` now moves the contents too.
+Remove any loop that also shifts each event.  Continuing the example, copy
+measure 5 up an octave into measure 7.  These two measures have no ties or
+changes of instrument, tempo, key, or meter.  Keep the destination's measure
+number, which is a label, not a position calculated from the tick.
+
+.. code-block:: python
+
+    from copy import deepcopy
+
+    phrase = deepcopy(bars[4])
+    phrase.start_time = bars[6].start_time
+    phrase.events[0] = bars[6].events[0]  # Keep the measure 7 marker
+    for note in phrase.get_notes():
+        note.note_num += 12
+    bars[6] = phrase
+    edited = score.to_chirp()
+    assert offsets(phrase) == offsets(bars[4])
+    assert phrase.get_notes()[0].start_time == 23040
+
+Keep the measures in time order and the tracks aligned.  Changing a start
+does not insert a bar, fill gaps, or move the following measures.  Move all
+parts of a tied note together.  Conversion to Chirp rejects broken ties with
+``ChiptuneSAKContentError``.  Song-wide changes come from the first track.
+Events in ``score.other`` are outside the measures and stay at their song ticks.
+
+**Editing events:** ``bar.events`` and ``triplet.content`` are now editable
+sequences rather than plain lists.  Indexing, slicing, insertion, and
+replacement still work.  Insert events using song ticks and edit the stored
+note, not the object you passed in.  Use ``isinstance(event, Note)`` rather
+than an exact type check.  Read immutable events such as rests again after a
+move to get their new times.  Use ``list(bar.events)`` for a separate list,
+or ``deepcopy(bar)`` for an independent measure.
+
+LilyPond can render triplets.  The C128 BASIC and ML64 measure exporters
+now raise ``ChiptuneSAKContentError`` instead of silently skipping them.
 
 RChirp details
 ##############
