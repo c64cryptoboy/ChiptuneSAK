@@ -1,7 +1,44 @@
 import unittest
+from unittest.mock import patch
+
 import chiptunesak
+from chiptunesak.errors import ChiptuneSAKContentError
 from chiptunesak.sid import SID, SidImport
 from chiptunesak.constants import project_to_absolute_path, CONCERT_A, freq_arch_to_midi_num
+
+
+class SidInstructionLimitTests(unittest.TestCase):
+    def setUp(self):
+        self.player = SidImport()
+        self.cpu = self.player.cpu_state
+        # LDX #3; DEX; BNE back to DEX; RTS.  Eight instructions, four addresses.
+        self.cpu.inject_bytes(0x1000, [0xa2, 3, 0xca, 0xd0, 0xfd, 0x60])
+
+    @patch('chiptunesak.sid.MAX_INSTR', 5)
+    def test_stop_before_sixth_instruction(self):
+        for routine in ('init', 'play'):
+            with self.subTest(routine=routine):
+                with self.assertRaisesRegex(ChiptuneSAKContentError, routine):
+                    if routine == 'init':
+                        self.player.call_sid_init(0x1000, 0)
+                    else:
+                        self.player.call_sid_play(0x1000)
+                self.assertEqual(self.cpu.pc, 0x1002)
+                self.assertEqual(self.cpu.x, 1)
+
+    @patch('chiptunesak.sid.MAX_INSTR', 8)
+    def test_return_on_last_instruction_and_reset_each_call(self):
+        self.player.call_sid_init(0x1000, 0)
+        self.assertEqual(self.cpu.last_instruction, 0x60)
+        for _ in range(2):
+            self.player.call_sid_play(0x1000)
+            self.assertEqual(self.cpu.last_instruction, 0x60)
+
+    @patch('chiptunesak.sid.MAX_INSTR', 1)
+    def test_play_can_exit_through_kernal_on_last_instruction(self):
+        self.cpu.inject_bytes(0x1000, [0x4c, 0x31, 0xea])  # JMP $EA31
+        self.player.call_sid_play(0x1000)
+        self.assertEqual(self.cpu.pc, 0xea31)
 
 
 class sidTests(unittest.TestCase):

@@ -871,7 +871,7 @@ class SidFile:
         return little_endian_int(self.c64_payload[0:2])
 
 
-MAX_INSTR = 0x100000
+MAX_INSTR = 0x100000  # Per init or play call, including the terminating instruction
 
 # attack, decay, and release times in ms (4-bit setting range)
 # Values should be close enough: according to https://www.c64-wiki.com/wiki/ADSR
@@ -1200,9 +1200,11 @@ class SidImport:
         :type subtune: int
         """
         self.cpu_state.init_cpu(init_addr, subtune)
-        while self.cpu_state.runcpu():
-            if self.cpu_state.pc > MAX_INSTR:
-                raise ChiptuneSAKContentError("CPU executed a high number of instructions in init routine")
+        for _ in range(MAX_INSTR):
+            if not self.cpu_state.runcpu():
+                break
+        else:
+            raise ChiptuneSAKContentError(f"SID init routine did not return within {MAX_INSTR} instructions")
 
         # This is often an indication of a problem
         if self.cpu_state.last_instruction == 0x00:
@@ -1215,8 +1217,7 @@ class SidImport:
         Will return once emulation:
         - hits a BRK
         - hits an RTI or RTS, if the stack is empty(ish)
-        - any other criteria put into the while loop body (PC in certain
-          memory ranges, etc.)
+        - reaches the visible KERNAL interrupt handler
 
         :param play_addr: The entry point for the play routine
         :type play_addr: int
@@ -1224,10 +1225,9 @@ class SidImport:
         # This resets the stack each time
         self.cpu_state.init_cpu(play_addr)
 
-        # While loop to process play routine
-        while self.cpu_state.runcpu():
-            if self.cpu_state.pc > MAX_INSTR:
-                raise ChiptuneSAKContentError("CPU executed a high number of instructions in play routine")
+        for _ in range(MAX_INSTR):
+            if not self.cpu_state.runcpu():
+                break
 
             # siddump.c (reference code) has an interesting bug that appears to be a feature.
             # It exits emulation on RTI and RTS if called when stack is exactly $FF (empty)
@@ -1256,6 +1256,8 @@ class SidImport:
             #     e.g., $EA31, $EA7E, and $EA81 exit attempts:
             if self.cpu_state.see_kernal and (0xea31 <= self.cpu_state.pc <= 0xea83):
                 return  # done with play call
+        else:
+            raise ChiptuneSAKContentError(f"SID play routine did not return within {MAX_INSTR} instructions")
 
         # This is often an indication of a problem
         if self.cpu_state.last_instruction == 0x00:
