@@ -9,6 +9,8 @@ Release History
 ++++++++++++++++++
 
 * Reject unknown option names on built-in classes.  The old MIDI keyword ``quantize`` now applies the requested grid and emits a deprecation warning.  Use ``quantization`` instead.
+* Compare note timing with ``same_timing()`` or all six note fields with ``same_event()``.  The ``==`` operator still compares pitch and duration.
+* Clear the outgoing tie when MChirp rejoins the last fragment of a note during conversion to Chirp.
 * Capture Plus/4 TED music from self-contained PRG routines and convert it to Chirp or a register-write CSV.
 * Install the GoatTracker instruments with the library and honor custom instrument directories.
 * Keep tempo and signature edits on MIDI export, and handle SysEx in Type 1 note tracks.

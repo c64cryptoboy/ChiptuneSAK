@@ -14,6 +14,9 @@ class Note:
     """
     This class represents a note in human-friendly form:  as a note with a start time,
     a duration, and a velocity.
+
+    The ``==`` operator compares only MIDI note number and duration in ticks.
+    Use ``same_timing()`` to check timing or ``same_event()`` to compare all six note fields.
     """
 
     def __init__(self, start, note, duration, velocity=100, tied_from=False, tied_to=False):
@@ -27,6 +30,17 @@ class Note:
     def __eq__(self, other):
         """ Two notes are equal when their note numbers and durations are the same """
         return (self.note_num == other.note_num) and (self.duration == other.duration)
+
+    def same_timing(self, other):
+        """Return True if both notes start at the same tick and last the same number of ticks."""
+        return (isinstance(other, Note) and self.start_time == other.start_time
+                and self.duration == other.duration)
+
+    def same_event(self, other):
+        """Compare timing, pitch, velocity, and both tie flags.  Track and song data are not part of a note."""
+        return (self.same_timing(other) and self.note_num == other.note_num
+                and self.velocity == other.velocity and self.tied_from == other.tied_from
+                and self.tied_to == other.tied_to)
 
     def split(self, tick_position):
         """
@@ -99,9 +113,8 @@ class ChirpTrack:
                     assert n.tied_to, "Note should be tied to since last note was tied from: %s" % n
                     assert n.start_time == current_note.start_time + current_note.duration, "Tied notes not adjacent"
                     current_note.duration += n.duration
-                    if n.tied_from:
-                        current_note.tied_from = n.tied_from
-                    else:
+                    current_note.tied_from = n.tied_from
+                    if not current_note.tied_from:
                         ret_val.append(current_note)
                         current_note = None
                 else:
