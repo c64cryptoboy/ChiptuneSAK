@@ -15,6 +15,7 @@ def check_install():
     distribution = metadata.distribution('chiptunesak')
     assert distribution.version == constants.CHIPTUNESAK_VERSION, (
         distribution.version, constants.CHIPTUNESAK_VERSION)
+    assert distribution.metadata['Requires-Python'] == '>=3.12', distribution.metadata['Requires-Python']
     package_path = Path(chiptunesak.__file__).resolve()
     assert Path(sys.prefix).resolve() in package_path.parents, package_path
     assert not any(path.parts[0] == 'tests' for path in distribution.files), (

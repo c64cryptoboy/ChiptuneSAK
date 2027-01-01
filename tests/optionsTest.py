@@ -1,7 +1,6 @@
 """Check option names, deprecated MIDI calls, and effects on actual note data."""
 
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 import warnings
@@ -43,8 +42,7 @@ class TestMidiOptions(unittest.TestCase):
                 self.assertNotEqual(expected, self.notes(MIDI()))
                 with self.assertWarnsRegex(DeprecationWarning, 'quantization') as warning:
                     actual = self.notes(MIDI(), quantize=value)
-                if sys.version_info >= (3, 12):
-                    self.assertEqual(Path(warning.filename).resolve(), Path(__file__).resolve())
+                self.assertEqual(Path(warning.filename).resolve(), Path(__file__).resolve())
                 self.assertEqual(actual, expected)
 
     def test_both_spellings_in_one_call(self):

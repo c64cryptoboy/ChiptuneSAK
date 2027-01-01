@@ -5,8 +5,16 @@ Version History
 Release History
 ---------------
 
-0.6.1 (unreleased)
+0.7.0 (unreleased)
 ++++++++++++++++++
+
+**Upgrading:** This release requires **Python 3.12 or later**.  Create a new
+virtual environment if your current one uses an older Python.  See
+:ref:`What do I need to run ChiptuneSAK?` for installation instructions.
+
+If you move measures, set the measure start only once.  Check option names
+and replace the deprecated MIDI keyword ``quantize`` with ``quantization``.
+Catch library exceptions rather than relying on the converter to end your program.
 
 * Move an MChirp measure by changing its start tick.  Event start times still use song ticks, but the contents move with the measure.  See :ref:`Migrating to Measure-Relative Event Times` for iterator examples and changes to event editing.
 * Keep triplet-only final measures, use the last measure's own meter, and handle songs shorter than one measure.  Preserve ties across triplet boundaries and end notes at the cut when trimming a partial measure.

@@ -11,7 +11,7 @@ from chiptunesak.errors import *
 
 # The build and Sphinx read this version.  Bump the last number for a
 # significant bugfix and the middle number for a new feature.
-CHIPTUNESAK_VERSION = "0.6.1"
+CHIPTUNESAK_VERSION = "0.7.0"
 MAJOR_VERSION, MINOR_VERSION, BUILD_VERSION = map(int, CHIPTUNESAK_VERSION.split("."))
 CHIPTUNESAK_RELEASE = f"{MAJOR_VERSION}.{MINOR_VERSION}"
 

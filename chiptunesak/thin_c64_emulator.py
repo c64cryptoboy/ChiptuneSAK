@@ -263,7 +263,8 @@ class ThinC64Emulator(emulator_6502.Cpu6502Emulator):
     def load_rom(self, path_and_filename, expected_size):
         binary = read_binary_file(path_and_filename)
         if binary is None:
-            print(f"Warning: could not find {path_and_filename}... have you run `python3 res/downdownloadTestResources.py` yet?")
+            print(f"Warning: could not find {path_and_filename}.  From a development checkout, "
+                  "run `python res/downloadTestResources.py` for optional test resources.")
         elif len(binary) != expected_size:
             raise ChiptuneSAKContentError("Error: %s had unexpected length" % path_and_filename)
 

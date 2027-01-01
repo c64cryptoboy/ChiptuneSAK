@@ -1,5 +1,4 @@
 import os
-import sys
 import warnings
 import mido
 from chiptunesak.base import *
@@ -50,10 +49,9 @@ class MIDI(ChiptuneSAKIO):
             legacy = options.pop('quantize')
             if 'quantization' in options and options['quantization'] != legacy:
                 raise ChiptuneSAKValueError('Conflicting MIDI options: quantize and quantization')
-            # On Python 3.12+, point past to_chirp() to the caller's own code.
-            location = {'skip_file_prefixes': (os.path.dirname(__file__),)} if sys.version_info >= (3, 12) else {}
+            # Point past to_chirp() to the caller's own code.
             warnings.warn("The MIDI option 'quantize' is deprecated.  Use 'quantization' instead.",
-                          DeprecationWarning, stacklevel=2, **location)
+                          DeprecationWarning, skip_file_prefixes=(os.path.dirname(__file__),))
             options['quantization'] = legacy
         self._options.update(options)
 

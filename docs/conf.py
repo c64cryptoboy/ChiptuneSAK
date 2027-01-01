@@ -20,9 +20,9 @@ project = 'ChiptuneSAK'
 copyright = '2020 (free software, MIT License)'
 author = 'David Youd and David Knapp'
 
-# The full version, including alpha/beta/rc tags
-version = constants.CHIPTUNESAK_VERSION
-release = constants.CHIPTUNESAK_RELEASE
+# Sphinx uses the short version for "version" and the full version for "release".
+version = constants.CHIPTUNESAK_RELEASE
+release = constants.CHIPTUNESAK_VERSION
 
 # -- General configuration ---------------------------------------------------
 

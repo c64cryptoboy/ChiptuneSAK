@@ -7,10 +7,7 @@ from os import path
 from pathlib import Path
 import copy
 from dataclasses import dataclass
-try:
-    from importlib.resources import files
-except ImportError:
-    from importlib_resources import files
+from importlib.resources import files
 from chiptunesak import constants  # import ARCH, C0_MIDI_NUM, project_to_absolute_path
 from chiptunesak import base
 from chiptunesak import rchirp
