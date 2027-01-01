@@ -68,8 +68,9 @@ def avg_pitch(track):
     :param track: an MChirpTrack
     :return: average pitch as MIDI note number
     """
-    total = sum(n.note_num for measure in track.measures for n in measure.events if isinstance(n, Note))
-    number = sum(1 for measure in track.measures for n in measure.events if isinstance(n, Note))
+    pitches = [n.note_num for m in track.measures for n in m.get_notes(expand_triplets=True)]
+    total = sum(pitches)
+    number = len(pitches)
     if number == 0:
         raise ChiptuneSAKContentError("Track %s has no notes" % track.name)
     return total / number
@@ -171,7 +172,7 @@ class Lilypond(ChiptuneSAKIO):
         :return:        Lilypond text encoding the measure content.
         """
         measure_contents = []
-        measure_notes = [e.note_num for e in measure.events if isinstance(e, Note)]
+        measure_notes = [e.note_num for e in measure.get_notes(expand_triplets=True)]
         if len(measure_notes) > 0:
             measure_range = (min(measure_notes), max(measure_notes))
             measure_clef = self.clef(measure_range)
@@ -266,6 +267,9 @@ class Lilypond(ChiptuneSAKIO):
         self.current_ottava = 0
         self.ppq = mchirp_song.metadata.ppq
         output = []
+        # Inherited signatures belong to this clip, not to the source measure.
+        measures = list(measures)
+        measures[0] = copy.copy(measures[0])
         ks = mchirp_song.get_key_signature(measures[0].start_time)
         if ks.start_time < measures[0].start_time:
             measures[0].events.insert(0, KeySignatureEvent(measures[0].start_time, ks.key))
@@ -281,8 +285,8 @@ class Lilypond(ChiptuneSAKIO):
             evenHeaderMarkup = ##f oddFooterMarkup = ##f evenFooterMarkup = ##f
             page-breaking = #ly:one-line-breaking }
         ''')
-        note_range = (min(e.note_num for m in measures for e in m.events if isinstance(e, Note)),
-                      max(e.note_num for m in measures for e in m.events if isinstance(e, Note)))
+        pitches = [e.note_num for m in measures for e in m.get_notes(expand_triplets=True)]
+        note_range = (min(pitches), max(pitches))
         self.current_clef = self.clef(note_range)
         self.current_ottava = 0
         output.append('\\new Staff  {')
@@ -328,8 +332,8 @@ class Lilypond(ChiptuneSAKIO):
             self.current_time_signature = TimeSignatureEvent(0, 4, 4)
             self.current_key_signature = key.ChirpKey('C').key_signature
             measures = copy.copy(t.measures)
-            track_range = (min(e.note_num for m in t.measures for e in m.events if isinstance(e, Note)),
-                           max(e.note_num for m in t.measures for e in m.events if isinstance(e, Note)))
+            pitches = [e.note_num for m in measures for e in m.get_notes(expand_triplets=True)]
+            track_range = (min(pitches), max(pitches))
             self.current_clef = self.clef(track_range)
             self.current_ottava = 0
             output.append('\\new Staff \\with { instrumentName = #"%s" } {' % t.name)

@@ -47,6 +47,8 @@ Triplet
 Measure
 +++++++
 
+See :ref:`Migrating to Measure-Relative Event Times` for a comparison of song ticks and offsets, with a worked example.
+
 .. autoclass:: chiptunesak.mchirp.Measure
     :members:
 

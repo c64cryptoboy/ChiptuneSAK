@@ -41,6 +41,14 @@ def check_install():
         assert [(note.note_num, note.start_time, note.duration, note.velocity)
                 for note in notes] == [(60, 0, 480, 80)]
 
+        song.quantize_from_note_name('16')
+        score = song.to_mchirp()
+        bar, = score.tracks[0].measures
+        bar.start_time = 1920
+        assert [offset for offset, e in bar.iter_relative_events() if isinstance(e, chiptunesak.chirp.Note)] == [0]
+        moved, = score.to_chirp().tracks[0].notes
+        assert moved.same_event(chiptunesak.chirp.Note(1920, 60, 480, 80))
+
     instruments = goat_tracker.get_ins_filenames()
     assert len(instruments) == len(set(instruments)) == 73, instruments
     assert all(name.endswith('.ins') for name in instruments), instruments
@@ -48,7 +56,7 @@ def check_install():
     song = rchirp.RChirpSong()
     goat_tracker.add_gt_instrument_to_rchirp(song, 'Bass')
     assert len(song.metadata.extensions['gt.instruments']) == goat_tracker.GT_INSTR_BYTE_LEN
-    print('Installed chiptunesak checks passed: version, MIDI, 73 instruments, Bass, and no tests package')
+    print('Installed chiptunesak checks passed: version, MIDI, MChirp, 73 instruments, Bass, and no tests package')
 
 
 if __name__ == '__main__':

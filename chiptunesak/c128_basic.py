@@ -302,26 +302,25 @@ def measures_to_basic(mchirp_song):
         # Combine events from all three voices into a single list corresponding to the measure
         for v in range(min(3, len(mchirp_song.tracks))):
             m = mchirp_song.tracks[v].measures[im]
+            if any(isinstance(e, base.Triplet) for e in m.events):
+                raise ChiptuneSAKContentError("C128 BASIC does not support triplets")
             # If the voice doesn't have any notes in the measure, just ignore it.
             note_count = sum(1 for e in m.events if isinstance(e, chirp.Note))
             if note_count == 0:
                 continue
 
             # Extract the notes and rests and put them into a list.
-            for e in m.events:
+            for start_time, e in m.iter_relative_events():
                 if isinstance(e, chirp.Note):
                     if not e.tied_to:
-                        start_time = e.start_time
                         for d in base.decompose_duration(e.duration, ppq, basic_durations):
                             contents.append(BasicNote(start_time, e.note_num, d * ppq, v + 1))
                             start_time += d * ppq
                     else:
-                        start_time = e.start_time
                         for d in base.decompose_duration(e.duration, ppq, basic_durations):
                             contents.append(BasicRest(start_time, d * ppq, v + 1))
                             start_time += d * ppq
                 elif isinstance(e, base.Rest):
-                    start_time = e.start_time
                     for d in base.decompose_duration(e.duration, ppq, basic_durations):
                         contents.append(BasicRest(start_time, d * ppq, v + 1))
                         start_time += d * ppq

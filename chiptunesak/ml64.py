@@ -92,6 +92,8 @@ def events_to_ml64(events, song, last_continue=False):
             tmp_note = make_ml64_notes('r', e.duration, song.metadata.ppq)
             content.append(tmp_note)
             last_continue = False
+        elif isinstance(e, Triplet):
+            raise ChiptuneSAKContentError("ML64 does not support triplets")
         elif isinstance(e, MeasureMarker):
             content.append('[m%d]' % e.measure_number)
         elif isinstance(e, ProgramEvent):

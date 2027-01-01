@@ -61,5 +61,9 @@ class SongTestCase(unittest.TestCase):
                              for e in m.events if isinstance(e, Triplet))
         self.assertEqual(total_triplets, 21)
 
-        # tmp_song = ChirpSong(test_mchirp)
-        # midi.export_chirp_to_midi(tmp_song, 'data/tripletTestConversion.mid')
+        restored = test_mchirp.to_chirp()
+        self.assertEqual(len(restored.tracks), len(test_song.tracks))
+        for before, after in zip(test_song.tracks, restored.tracks):
+            self.assertEqual(len(after.notes), len(before.notes))
+            for a, b in zip(before.notes, after.notes):
+                self.assertTrue(a.same_event(b), f'{before.name}: {a} vs {b}')
