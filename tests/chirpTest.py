@@ -12,6 +12,21 @@ SONG_TEST_SONG = project_to_absolute_path('tests/data/twinkle.mid')
 TRACK_TEST_SONG = project_to_absolute_path('tests/data/BWV_799.mid')
 
 
+class NoteComparisonTestCase(unittest.TestCase):
+    def test_note_comparisons(self):
+        note = chirp.Note(240, 60, 480, 90)
+        self.assertTrue(note.same_event(copy.copy(note)))
+        self.assertTrue(note.same_timing(copy.copy(note)))
+        for field, value in (('start_time', 720), ('note_num', 61), ('duration', 240),
+                             ('velocity', 80), ('tied_from', True), ('tied_to', True)):
+            with self.subTest(field=field):
+                other = copy.copy(note)
+                setattr(other, field, value)
+                self.assertEqual(note == other, field not in ('note_num', 'duration'))
+                self.assertEqual(note.same_timing(other), field not in ('start_time', 'duration'))
+                self.assertFalse(note.same_event(other))
+
+
 class SongTestCase(unittest.TestCase):
     def setUp(self):
         midi = MIDI()
@@ -83,7 +98,9 @@ class SongTestCase(unittest.TestCase):
         test_song_transposed.transpose(test_transpose)
         test_notes = [n for t in test_song_transposed.tracks for n in t.notes]
 
+        self.assertEqual(len(orig_notes), len(test_notes))
         self.assertTrue(all(n.note_num - o.note_num == test_transpose for o, n in zip(orig_notes, test_notes)))
+        self.assertTrue(all(o.same_timing(n) for o, n in zip(orig_notes, test_notes)))
 
         orig_key_offset = self.test_song.metadata.key_signature.key.key_signature.offset
         test_key_offset = test_song_transposed.metadata.key_signature.key.key_signature.offset

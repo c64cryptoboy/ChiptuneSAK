@@ -12,6 +12,44 @@ For transformations involving changing notes, if a method is defined for a :ref:
 
 Metadata transformations either apply to the complete song or to an individual track.
 
+Comparing Notes
++++++++++++++++
+
+Choose a comparison based on what you expect the transformation to preserve.
+For example, moving a phrase changes its start time, while transposing it changes its pitches.
+For two notes ``a`` and ``b``, a **Yes** means the field must match.
+
+====================  =====  =====  ========  ========  ====
+Comparison            Pitch  Start  Duration  Velocity  Ties
+====================  =====  =====  ========  ========  ====
+``a == b``            Yes    No     Yes       No        No
+``a.same_timing(b)``  No     Yes    Yes       No        No
+``a.same_event(b)``   Yes    Yes    Yes       Yes       Yes
+====================  =====  =====  ========  ========  ====
+
+Start and duration are in ticks.  The Ties column covers both ``tied_from`` and ``tied_to``.
+
+.. code-block:: python
+
+    from chiptunesak.chirp import Note
+
+    original = Note(0, 60, 480, 90)
+    later = Note(960, 60, 480, 90)
+    higher = Note(0, 67, 480, 90)
+    softer = Note(0, 60, 480, 70)
+
+    assert original == later              # Same pitch and duration
+    assert not original.same_timing(later)
+    assert original.same_timing(higher)   # Same start and duration
+    assert not original.same_event(softer)
+
+Comparing lists of notes with ``==`` checks pitch and duration in order, so it
+can miss a rest that moved or disappeared.  Use ``same_event()`` when a round
+trip should preserve all six note fields.  Check track and instrument data separately.
+
+If two sources use different tick scales, put them on the same scale before
+comparing notes.  Neither tempo nor PPQ is stored on a note.
+
 Simple Transformations
 ++++++++++++++++++++++
 

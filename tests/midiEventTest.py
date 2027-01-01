@@ -5,6 +5,7 @@ import unittest
 import mido
 
 from chiptunesak.base import KeySignatureEvent, TempoEvent, TimeSignatureEvent
+from chiptunesak.chirp import Note
 from chiptunesak.key import ChirpKey
 from chiptunesak.midi import MIDI
 
@@ -133,6 +134,8 @@ class MidiEventTest(unittest.TestCase):
             self.assertEqual([(i, tick, tuple(msg.data)) for i, tick, msg in events
                               if msg.type == 'sysex'], [(1, 10, (0x7d, 1)), (1, 70, (0x7d, 2))])
             song = MIDI().to_chirp(self.output_path)
+            self.assertEqual(len(song.tracks[0].notes), 1)
+            self.assertTrue(Note(30, 60, 520, 90).same_event(song.tracks[0].notes[0]))
 
 
 if __name__ == '__main__':

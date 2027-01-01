@@ -13,6 +13,8 @@ Chirp
 Note
 ++++
 
+See :ref:`Comparing Notes` for a table of the fields each comparison checks.
+
 .. autoclass:: chiptunesak.chirp.Note
     :members:
 
