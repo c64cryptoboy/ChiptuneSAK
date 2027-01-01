@@ -47,6 +47,15 @@ SID
     :show-inheritance:
     :noindex:
 
+Plus/4 TED
+----------
+
+See :doc:`ted` for a runnable example and the player requirements.
+
+.. autoclass:: chiptunesak.ted.TED
+    :members: capture, to_chirp
+    :noindex:
+
 GoatTracker
 ---------------------
 

@@ -127,6 +127,16 @@ SID Class
     :members:
     :show-inheritance:
 
+Plus/4 TED Classes
+------------------
+
+.. autoclass:: chiptunesak.ted.TED
+    :members:
+    :show-inheritance:
+
+.. autoclass:: chiptunesak.ted.TEDCapture
+    :members:
+
 Lilypond Class
 --------------
 

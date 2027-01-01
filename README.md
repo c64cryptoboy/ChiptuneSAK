@@ -29,6 +29,7 @@ The code is currently in an alpha state.  Fundamental data representations have 
 ### Music importers
 
 * Standard [MIDI](https://midi.org/standard-midi-files) file (type 0 or 1):  Contains note on/off events in delta time format
+* Commodore Plus/4 TED: [capture a self-contained music routine](docs/ted.rst) from a PRG using known entry points and one call per video field.
 * Commodore 64 [SID files](https://www.hvsc.c64.org/download/C64Music/DOCUMENTS/SID_file_format.txt): C64 code that plays music (minus the playloop), wrapped with metadata and well-defined entry points.  ChiptuneSAK supports PSID and some RSID.  The importer is proposed as open-source alternative to SID2MIDI.
 * [GoatTracker 2](https://sourceforge.net/p/goattracker2/code/HEAD/tree/): A Commodore 64 pattern-based music editor for Windows/linux/MacOS
 * [GoatTracker 2 Stereo](https://sourceforge.net/projects/goattracker2/files/GoatTracker%202%20Stereo/) (2SID)
