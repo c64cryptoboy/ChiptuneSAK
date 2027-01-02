@@ -31,7 +31,39 @@ The playback speed, in QPM, determines the rate at which the MIDI ticks will be 
 
 Because every note must start and end on a MIDI tick, the PPQ is usually set to divide every note in the song evenly. Since music will frequently have notes that have both powers of 2 and factors of 3 in their durations, commonly-used PPQ values have several factors of each: 120 (= 2 * 3 * 4 * 5), 480 (= 2 * 2 * 2 * 3 * 4 * 5), and 960 (= 2 * 2 * 2 * 2 * 3 * 4 * 5) are the most-commonly seen. Occasionally, for music with no triples, powers of 2 are used; PPQ value of 512 and 1024 are not uncommon.
 
-ChiptuneSAK defaults to a PPQ of 960, which allows fine-resolution playback of most music.
+Reading PPQ from a ChirpSong
+++++++++++++++++++++++++++++
+
+After importing a MIDI file, read ``song.metadata.ppq`` rather than assuming
+960 ticks per quarter note.  Divide a note's ``start_time`` or ``duration`` by
+that value to get its position or length in quarter notes.  To convert a
+length to seconds at a constant tempo, multiply by 60 and divide by the
+tempo in quarter notes per minute (QPM).
+
+Run this example from the project root.  The MIDI file is in the checkout,
+not in the installed package.  The first note of the second track plays
+at the initial tempo.
+
+.. code-block:: python
+
+    from chiptunesak import MIDI
+
+    song = MIDI().to_chirp("tests/data/BWV_775.mid")
+    note = song.tracks[1].notes[0]
+    ppq = song.metadata.ppq
+    start = note.start_time / ppq
+    length = note.duration / ppq
+    seconds = length * 60 / song.metadata.qpm
+    print(ppq, start, length, round(seconds, 3))  # 256 3.0 0.25 0.17
+
+The note starts 768 ticks (three quarter notes) into the song.  It lasts
+64 ticks, a sixteenth note, or about 0.17 seconds at 88 QPM.
+
+A tempo change affects elapsed seconds, not PPQ.  The ``qpm`` field of
+:attr:`ChirpSong.metadata <chiptunesak.chirp.ChirpSong.metadata>` gives only
+the initial tempo.  For later notes, look up the tempo in effect at the
+note's start in ``song.tempo_changes``.  If the tempo changes during the note,
+convert each part separately and add the seconds.
 
 MIDI Recordings and PPQ
 #######################
